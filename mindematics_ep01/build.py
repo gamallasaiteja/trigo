@@ -53,14 +53,18 @@ def spoken_neural(s):
     s = s.replace("BCE", "B.C.E.").replace("Mindematics", "Mind-ematics")
     return s
 
-VOICE = os.environ.get("MD_VOICE", "en_US-ryan-high")
+VOICE = os.environ.get("MD_VOICE", "hi_IN-rohan-medium")
 _pv = None
 def tts(text, idx):
     global _pv
     path = os.path.join(TMP, f"line_{VOICE}_{idx:03d}.wav")
     if not os.path.exists(path):
         model = os.path.join(HERE, "voices", VOICE + ".onnx")
-        if os.path.exists(model):
+        if os.path.exists(model) and VOICE[:3] in ("hi_", "te_", "ta_", "ml_", "kn_"):
+            from indian_voice import IndianVoice
+            if _pv is None: _pv = IndianVoice(model, length_scale=1.1)
+            _pv.to_wav(spoken_neural(text), path)
+        elif os.path.exists(model):
             from piper import PiperVoice, SynthesisConfig
             if _pv is None: _pv = PiperVoice.load(model)
             with wave.open(path, "wb") as wf:
