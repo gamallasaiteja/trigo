@@ -48,19 +48,32 @@ def spoken(s):
     s = s.replace("BCE", "B C E").replace("Berners-Lee", "Berners Lee")
     return s
 
+def spoken_kokoro(s):
+    s = s.replace("Türkiye", "Turkiye").replace("ChatGPT", "Chat G P T").replace("VOC", "V O C")
+    s = s.replace("BCE", "B C E").replace("Mindematics", "Mind-ematics").replace("ARPANET", "Arpanet")
+    s = s.replace("AI ", "A I ").replace(" AI", " A I")
+    return s
+
 def spoken_neural(s):
     s = s.replace("Türkiye", "Turkiye").replace("ChatGPT", "Chat GPT").replace("VOC", "V.O.C.")
     s = s.replace("BCE", "B.C.E.").replace("Mindematics", "Mind-ematics")
     return s
 
-VOICE = os.environ.get("MD_VOICE", "en_US-ryan-high")
+VOICE = os.environ.get("MD_VOICE", "bm_george")
 _pv = None
 def tts(text, idx):
     global _pv
     path = os.path.join(TMP, f"line_{VOICE}_{idx:03d}.wav")
     if not os.path.exists(path):
         model = os.path.join(HERE, "voices", VOICE + ".onnx")
-        if os.path.exists(model) and VOICE[:3] in ("hi_", "te_", "ta_", "ml_", "kn_"):
+        if VOICE[:3] in ("bm_", "bf_", "am_", "af_"):
+            os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+            from kokoro import KPipeline
+            import soundfile as sf
+            if _pv is None: _pv = KPipeline(lang_code=VOICE[0])
+            a = np.concatenate([np.asarray(r.audio) for r in _pv(spoken_kokoro(text), voice=VOICE, speed=0.95)])
+            sf.write(path, a, 24000)
+        elif os.path.exists(model) and VOICE[:3] in ("hi_", "te_", "ta_", "ml_", "kn_"):
             from indian_voice import IndianVoice
             if _pv is None: _pv = IndianVoice(model, length_scale=1.1)
             _pv.to_wav(spoken_neural(text), path)
