@@ -8,7 +8,7 @@ CREATOR = "SAI TEJA GAMALLA"
 
 SCRIPT = [
     # ---------------------------------------------------------------- PROLOGUE
-    dict(kind="seg", scene="prologue", chapter="PROLOGUE", lines=[
+    dict(kind="seg", scene="prologue", chapter="PROLOGUE", shots=['wake', 'vanish', 'alone', 'survive', 'idea', 'juggle', 'tript', 'grow', 'business'], lines=[
         "Imagine waking up tomorrow in a world without businesses.",
         "No supermarkets. No restaurants. No banks. No smartphones.",
         "If you wanted food, you might have to grow it yourself. If you wanted clothes, you might have to make them.",
@@ -19,7 +19,7 @@ SCRIPT = [
         "And from these simple ideas emerged something that would transform civilisation.",
         "Business.",
     ]),
-    dict(kind="seg", scene="world8", chapter="PROLOGUE", lines=[
+    dict(kind="seg", scene="world8", chapter="PROLOGUE", shots=['delivery', 'split', 'rewind'], lines=[
         "Today, a product made thousands of kilometres away can arrive at your door within days. And some corporations are valued at trillions of dollars.",
         "So how did humanity go from exchanging grain and tools to global corporations, financial markets and artificial intelligence?",
         "To find out, we need to travel back thousands of years.",
@@ -28,22 +28,22 @@ SCRIPT = [
 
     # ---------------------------------------------------------------- CHAPTER 1
     dict(kind="chapter", num="CHAPTER 1", title="The beginning of business", dates="10,000 BCE – 3000 BCE"),
-    dict(kind="seg", scene="world1", chapter="CH 1 · THE BEGINNING OF BUSINESS", lines=[
+    dict(kind="seg", scene="world1", chapter="CH 1 · THE BEGINNING OF BUSINESS", shots=['plant', 'domestic', 'surplus', 'trades'], lines=[
         "Around twelve thousand years ago, humanity began one of the most significant transformations in its history: the Agricultural Revolution.",
         "Communities began cultivating crops, domesticating animals and settling in permanent places.",
         "Agriculture introduced an important economic possibility. Surplus.",
         "When not everyone had to spend all their time producing food, people could specialise. Some became farmers. Others became potters, builders, weavers and toolmakers.",
     ], stamps={0: [("c. 10,000 BCE", "Agricultural Revolution")]}),
-    dict(kind="seg", scene="specialise", chapter="CH 1 · THE BEGINNING OF BUSINESS", lines=[
+    dict(kind="seg", scene="specialise", chapter="CH 1 · THE BEGINNING OF BUSINESS", shots=['twovill', 'swap', 'division'], lines=[
         "Imagine two villagers. One is good at growing wheat. The other is good at making tools.",
         "Instead of each producing everything, they specialise and exchange. Both benefit.",
         "Economists call this the division of labour.",
     ]),
-    dict(kind="seg", scene="world2", chapter="CH 1 · THE BEGINNING OF BUSINESS", lines=[
+    dict(kind="seg", scene="world2", chapter="CH 1 · THE BEGINNING OF BUSINESS", shots=['market', 'citygrow'], lines=[
         "Exchange itself was not new. What agriculture enabled was larger, more permanent and more complex economic systems.",
         "Villages grew into towns. Towns grew into cities.",
     ], stamps={1: [("c. 4000 BCE", "Growth of early cities")]}),
-    dict(kind="seg", scene="tablet", chapter="CH 1 · THE BEGINNING OF BUSINESS", lines=[
+    dict(kind="seg", scene="tablet", chapter="CH 1 · THE BEGINNING OF BUSINESS", shots=['scribe', 'accounts', 'sheet', 'measure'], lines=[
         "By around 3300 BCE, in Mesopotamia, people were recording grain, livestock and other goods on clay tablets.",
         "Some of humanity's earliest surviving written records were not poems or stories. They were accounts.",
         "Thousands of years before spreadsheets, humans were already keeping books.",

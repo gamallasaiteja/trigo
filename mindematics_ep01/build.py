@@ -64,6 +64,9 @@ _pv = None
 def tts(text, idx):
     global _pv
     path = os.path.join(TMP, f"line_{VOICE}_{idx:03d}.wav")
+    jpath = path[:-4] + ".json"
+    if VOICE[:3] in ("bm_", "bf_", "am_", "af_") and not os.path.exists(jpath) and os.path.exists(path):
+        os.remove(path)
     if not os.path.exists(path):
         model = os.path.join(HERE, "voices", VOICE + ".onnx")
         if VOICE[:3] in ("bm_", "bf_", "am_", "af_"):
@@ -71,8 +74,15 @@ def tts(text, idx):
             from kokoro import KPipeline
             import soundfile as sf
             if _pv is None: _pv = KPipeline(lang_code=VOICE[0])
-            a = np.concatenate([np.asarray(r.audio) for r in _pv(spoken_kokoro(text), voice=VOICE, speed=0.95)])
-            sf.write(path, a, 24000)
+            chunks, words, off = [], [], 0.0
+            for r in _pv(spoken_kokoro(text), voice=VOICE, speed=0.95):
+                au = np.asarray(r.audio); chunks.append(au)
+                for tk in (r.tokens or []):
+                    if tk.start_ts is not None and any(ch.isalnum() for ch in tk.text):
+                        words.append((tk.text, off + tk.start_ts, off + (tk.end_ts or tk.start_ts)))
+                off += len(au) / 24000
+            sf.write(path, np.concatenate(chunks), 24000)
+            json.dump(words, open(jpath, "w"))
         elif os.path.exists(model) and VOICE[:3] in ("hi_", "te_", "ta_", "ml_", "kn_"):
             from indian_voice import IndianVoice
             if _pv is None: _pv = IndianVoice(model, length_scale=1.1)
@@ -89,10 +99,17 @@ def tts(text, idx):
         sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     # trim silence
     nz = np.nonzero(np.abs(x) > 0.01)[0]
-    if len(nz): x = x[max(0, nz[0] - 200): nz[-1] + 800]
+    cut = 0
+    if len(nz): cut = max(0, nz[0] - 200); x = x[cut: nz[-1] + 800]
     t_old = np.arange(len(x)) / sr
     t_new = np.arange(int(len(x) / sr * SR)) / SR
-    return np.interp(t_new, t_old, x).astype(np.float32)
+    words = []
+    if os.path.exists(jpath):
+        words = [(w, max(0.0, s0 - cut / sr), max(0.0, e0 - cut / sr)) for w, s0, e0 in json.load(open(jpath))]
+    else:  # approximate by character position
+        ws = text.split(); tot = sum(len(w) + 1 for w in ws); acc = 0; d = len(x) / sr
+        for w in ws: words.append((w, acc / tot * d, (acc + len(w)) / tot * d)); acc += len(w) + 1
+    return np.interp(t_new, t_old, x).astype(np.float32), words
 
 # ============================================================ TIMELINE
 def build_timeline():
@@ -107,9 +124,9 @@ def build_timeline():
         else:
             st = cur; t = cur + 0.9; lines = []
             for i, ln in enumerate(e["lines"]):
-                a = tts(ln, li); li += 1
+                a, wd = tts(ln, li); li += 1
                 d = len(a) / SR
-                lines.append(dict(text=ln, start=t, dur=d, audio=a, idx=i))
+                lines.append(dict(text=ln, start=t, dur=d, audio=a, idx=i, words=[(w, t + s0, t + e0) for w, s0, e0 in wd]))
                 t += d + (1.7 if len(ln) < 40 else 1.2)
             dur = max(4.5, t - st + 1.2)
             items.append(dict(e, start=st, dur=dur, lines=lines)); cur += dur
@@ -1111,7 +1128,40 @@ SCENES = {
 }
 for e in range(9): SCENES[f"world{e}"] = (make_world(e), ov_world)
 
+exec(open(os.path.join(HERE, "shots.py")).read())
+
+def shot_state(it, t, k=None):
+    sh = it.get("shots")
+    if not sh or it["kind"] != "seg": return None
+    L = it["lines"]; T = it["start"] + t
+    ws = [it["start"]] + [ln["start"] - 0.25 for ln in L[1:]]
+    we = ws[1:] + [it["start"] + it["dur"]]
+    if k is None: k = max(j for j in range(len(ws)) if ws[j] <= T + 1e-9)
+    ctx = dict(dur=we[k] - ws[k], words=[(w, s0 - ws[k], e0 - ws[k]) for w, s0, e0 in L[k]["words"]], it=it, k=k,
+               hi=lambda x, y: (x * S, y * S))
+    return SHOTS[sh[k]], ctx, T - ws[k]
+
+def shot_low(shot, ctx, tl):
+    img = Image.new("RGB", (W, H)); d = ImageDraw.Draw(img)
+    out = shot["low"](d, img, tl, ctx) or img
+    # lift the stage so characters sit clear of the captions
+    arr = np.asarray(out); lifted = np.empty_like(arr)
+    lifted[:H - LIFT] = arr[LIFT:]; lifted[H - LIFT:] = arr[H - 1]
+    return Image.fromarray(lifted)
+
+LIFT = 18
+
 def low_frame(it, t):
+    st = shot_state(it, t)
+    if st:
+        shot, ctx, tl = st
+        out = shot_low(shot, ctx, tl)
+        if tl < 0.25 and ctx["k"] > 0:
+            ps, pc, _ = shot_state(it, t, ctx["k"] - 1)
+            prev = shot_low(ps, pc, pc["dur"] - 0.01)
+            m = dissolve_mask(tl / 0.25)
+            out = Image.fromarray(np.where(m[..., None], np.asarray(out), np.asarray(prev)).astype(np.uint8))
+        return out
     if it["kind"] != "seg": fn = sc_card
     else: fn = SCENES[it["scene"]][0]
     img = Image.new("RGB", (W, H)); d = ImageDraw.Draw(img)
@@ -1129,12 +1179,25 @@ def render_frame(items, idx_cache, T):
         pl = low_frame(prev, prev["dur"] - 0.01 + t)
         m = dissolve_mask(t / 0.6)
         low = Image.fromarray(np.where(m[..., None], np.asarray(low), np.asarray(pl)).astype(np.uint8))
-    hi = low.resize((FW, FH), Image.NEAREST).convert("RGBA")
+    st = shot_state(it, t)
+    if st:
+        shot, ctx, tl = st
+        z, cx, cy = shot["cam"](tl, ctx)
+        cw, ch = W / z, H / z
+        x0 = min(max(0, cx - cw / 2), W - cw); y0 = min(max(0, cy - ch / 2), H - ch)
+        hi = low.crop((int(x0), int(y0), int(x0 + cw), int(y0 + ch))).resize((FW, FH), Image.NEAREST).convert("RGBA")
+        ctx["hi"] = lambda x, y, x0=x0, y0=y0, cw=cw, ch=ch: ((x - x0) * FW / cw, (y - LIFT - y0) * FH / ch)
+    else:
+        hi = low.resize((FW, FH), Image.NEAREST).convert("RGBA")
     ov = Image.new("RGBA", (FW, FH), (0, 0, 0, 0)); D = ImageDraw.Draw(ov)
     dur = it["dur"]
     a = clamp(min((t - 0.3) / 0.6, (dur - t) / 0.4))
-    if it["kind"] == "seg":
+    if it["kind"] == "seg" and st:
+        a2 = clamp(min((tl - 0.1) / 0.3, (ctx["dur"] - tl) / 0.2)) * clamp((dur - t) / 0.4)
+        shot["ov"](D, tl, ctx, a2)
+    elif it["kind"] == "seg":
         SCENES[it["scene"]][1](D, t, t / dur, dur, a, it)
+    if it["kind"] == "seg":
         # milestone chips
         chips = []
         for li, lst in (it.get("stamps") or {}).items():
@@ -1155,10 +1218,11 @@ def render_frame(items, idx_cache, T):
         # captions
         for ln in it["lines"]:
             if ln["start"] - 0.1 <= T <= ln["start"] + ln["dur"] + 0.25:
-                f = F("sans", 40); ls = wrap(ln["text"], f, 1500)
-                hb = 62 * len(ls) + 30; y0 = FH - 60 - hb
-                D.rounded_rectangle([960 - 800, y0, 960 + 800, y0 + hb], radius=10, fill=(20, 20, 22, 170))
-                for k, l in enumerate(ls): text(D, (960, y0 + 18 + k * 62), l, 40, IVORY, 1, "sans", "ma")
+                f = F("sans", 36); ls = wrap(ln["text"], f, 1560)
+                hb = 52 * len(ls) + 24; y0 = FH - 28 - hb
+                wmax = max(f.getlength(l) for l in ls) / 2 + 40
+                D.rounded_rectangle([960 - wmax, y0, 960 + wmax, y0 + hb], radius=10, fill=(20, 20, 22, 150))
+                for k, l in enumerate(ls): text(D, (960, y0 + 14 + k * 52), l, 36, IVORY, 1, "sans", "ma")
                 break
     else:
         ov_card(D, t, t / dur, dur, clamp(min(1, (dur - t) / 0.5)), it)
@@ -1210,13 +1274,14 @@ def main():
     nf = int(total * FPS)
     workers = int(sys.argv[sys.argv.index("--workers") + 1]) if "--workers" in sys.argv else 4
     if "--frames" in sys.argv: nf = min(nf, int(sys.argv[sys.argv.index("--frames") + 1]))
+    if "--until" in sys.argv: nf = min(nf, int(float(sys.argv[sys.argv.index("--until") + 1]) * FPS))
     bounds = np.linspace(0, nf, workers + 1).astype(int)
     jobs = [(items, total, int(bounds[k]), int(bounds[k + 1]), os.path.join(TMP, f"chunk_{k}.mp4")) for k in range(workers)]
     with mp.Pool(workers) as pool: parts = pool.map(render_chunk, jobs)
     lst = os.path.join(TMP, "chunks.txt")
     with open(lst, "w") as fh:
         for p_ in parts: fh.write(f"file '{p_}'\n")
-    final = os.path.join(OUT, "MINDematics_S01E01_The_History_of_Business.mp4")
+    final = os.path.join(OUT, "MINDematics_S01E01_The_History_of_Business.mp4" if "--until" not in sys.argv else "MINDematics_S01E01_preview.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-i", audio,
                     "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", final], check=True)
     print("wrote", final)
