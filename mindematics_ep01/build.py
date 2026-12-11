@@ -725,7 +725,7 @@ def sc_jointstock(img, d, t, p, dur, it):
         d.ellipse([x - 3, y - 3, x + 3, y + 3], fill=GOLD)
     # pool (chest)
     fill = clamp(t / (dur * 0.6))
-    d.rectangle([215, 112, 270, 168], fill=(90, 60, 35)); d.rectangle([219, 168 - int(52 * fill), 266, 166], fill=GOLD)
+    d.rectangle([215, 112, 270, 168], fill=(90, 60, 35)); d.rectangle([219, min(166, 168 - int(52 * fill)), 266, 166], fill=GOLD)
     d.rectangle([215, 112, 270, 116], fill=(60, 40, 25))
     # arrow to ship
     d.polygon([(285, 136), (305, 140), (285, 144)], fill=RED)
