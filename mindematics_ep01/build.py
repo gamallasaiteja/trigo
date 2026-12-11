@@ -53,7 +53,7 @@ def spoken_neural(s):
     s = s.replace("BCE", "B.C.E.").replace("Mindematics", "Mind-ematics")
     return s
 
-VOICE = os.environ.get("MD_VOICE", "hi_IN-rohan-medium")
+VOICE = os.environ.get("MD_VOICE", "en_US-ryan-high")
 _pv = None
 def tts(text, idx):
     global _pv
