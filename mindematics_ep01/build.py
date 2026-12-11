@@ -48,11 +48,26 @@ def spoken(s):
     s = s.replace("BCE", "B C E").replace("Berners-Lee", "Berners Lee")
     return s
 
+def spoken_neural(s):
+    s = s.replace("Türkiye", "Turkiye").replace("ChatGPT", "Chat GPT").replace("VOC", "V.O.C.")
+    s = s.replace("BCE", "B.C.E.").replace("Mindematics", "Mind-ematics")
+    return s
+
+VOICE = os.environ.get("MD_VOICE", "en_US-ryan-high")
+_pv = None
 def tts(text, idx):
-    path = os.path.join(TMP, f"line_{idx:03d}.wav")
+    global _pv
+    path = os.path.join(TMP, f"line_{VOICE}_{idx:03d}.wav")
     if not os.path.exists(path):
-        subprocess.run(["espeak-ng", "-v", "mb-en1", "-s", "142", "-p", "42", "-g", "4",
-                        "-w", path, spoken(text)], check=True)
+        model = os.path.join(HERE, "voices", VOICE + ".onnx")
+        if os.path.exists(model):
+            from piper import PiperVoice, SynthesisConfig
+            if _pv is None: _pv = PiperVoice.load(model)
+            with wave.open(path, "wb") as wf:
+                _pv.synthesize_wav(spoken_neural(text), wf, syn_config=SynthesisConfig(length_scale=1.12))
+        else:
+            subprocess.run(["espeak-ng", "-v", "mb-en1", "-s", "142", "-p", "42", "-g", "4",
+                            "-w", path, spoken(text)], check=True)
     with wave.open(path) as w:
         sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     # trim silence
@@ -78,8 +93,8 @@ def build_timeline():
                 a = tts(ln, li); li += 1
                 d = len(a) / SR
                 lines.append(dict(text=ln, start=t, dur=d, audio=a, idx=i))
-                t += d + (0.9 if ln.endswith(".") and len(ln) < 20 else 0.55)
-            dur = max(4.5, t - st + 0.8)
+                t += d + (1.7 if len(ln) < 40 else 1.2)
+            dur = max(4.5, t - st + 1.2)
             items.append(dict(e, start=st, dur=dur, lines=lines)); cur += dur
     return items, cur
 
