@@ -156,6 +156,56 @@ def field(gx, gy, era):
     if dq == 1 and 1.2 <= era < 2.0: return rnd(gx, gy, 3) < 0.4
     return False
 
+# ------------------------------------------------------------------ smooth-mode draw proxy
+class SD:
+    """Wraps ImageDraw: world coords -> supersampled viewport canvas (for the smooth style)."""
+    def __init__(s, d, K, ox, oy): s.d, s.K, s.ox, s.oy = d, K, ox, oy
+    def _p(s, x, y): return ((x - s.ox) * s.K, (y - s.oy) * s.K)
+    def _pts(s, xy):
+        if len(xy) and isinstance(xy[0], (tuple, list)): return [s._p(*p) for p in xy]
+        return [s._p(xy[i], xy[i + 1]) for i in range(0, len(xy), 2)]
+    def polygon(s, xy, fill=None): s.d.polygon(s._pts(xy), fill=fill)
+    def line(s, xy, fill=None, width=1): s.d.line(s._pts(xy), fill=fill, width=max(1, int(round(width * s.K * 0.75))), joint="curve")
+    def rectangle(s, b, fill=None):
+        a = s._p(b[0], b[1]); c = s._p(b[2] + 1, b[3] + 1); s.d.rectangle([a[0], a[1], c[0] - 1, c[1] - 1], fill=fill)
+    def ellipse(s, b, fill=None):
+        a = s._p(b[0], b[1]); c = s._p(b[2], b[3]); s.d.ellipse([a[0], a[1], c[0], c[1]], fill=fill)
+    def pieslice(s, b, st, en, fill=None):
+        a = s._p(b[0], b[1]); c = s._p(b[2], b[3]); s.d.pieslice([a[0], a[1], c[0], c[1]], st, en, fill=fill)
+    def point(s, xy, fill=None):
+        for p in s._pts(xy) if not (len(xy) == 2 and not isinstance(xy[0], (tuple, list))) else [s._p(*xy)]:
+            s.d.rectangle([p[0], p[1], p[0] + s.K - 1, p[1] + s.K - 1], fill=fill)
+
+def hull(pts):
+    pts = sorted(set(pts))
+    if len(pts) < 3: return pts
+    def cr(o, a, b): return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, up = [], []
+    for p in pts:
+        while len(lo) >= 2 and cr(lo[-2], lo[-1], p) <= 0: lo.pop()
+        lo.append(p)
+    for p in reversed(pts):
+        while len(up) >= 2 and cr(up[-2], up[-1], p) <= 0: up.pop()
+        up.append(p)
+    return lo[:-1] + up[:-1]
+
+SHV = (0.95, 0.42)  # screen offset of a shadow per unit height
+def shadow_of(kind, o, era):
+    """(footprint in grid coords, height in px) for the soft-shadow pass."""
+    if kind == 0:
+        st = o["style"]; g = grow(o, era)
+        if g <= 0.05 or st == "solar": return None
+        gx, gy = o["gx"], o["gy"]; h = o.get("h", 10) * g
+        if st == "tree": return ("tree", gx, gy, 13 * g)
+        ins = {"hut": 0.2, "mud": 0.12, "merchant": 0.15, "warehouse": 0.08, "brick": 0.1, "house": 0.15, "shopb": 0.1, "office": 0.1, "tower": 0.12, "stall": 0.2}.get(st, 0.12)
+        hh = {"hut": 13 * g, "merchant": h + 7 * g, "warehouse": h + 5 * g, "house": 14 * g, "stall": 8 * g}.get(st, h)
+        w = o.get("w", 1); dd = o.get("d", 1)
+        return ((gx + ins, gy + ins, gx + w - ins, gy + dd - ins), hh)
+    g = grow(o, era)
+    if g <= 0.05: return None
+    hh = {"ziggurat": 33, "townhall": 30, "factory": 16, "datacentre": 15, "shop": 12, "office": o.get("h", 50)}.get(o["style"], 12) * g
+    return ((o["gx"] + 0.1, o["gy"] + 0.1, o["gx"] + o["w"] - 0.1, o["gy"] + o["d"] - 0.1), hh)
+
 # ------------------------------------------------------------------ primitives
 def ell(d, b, fill):
     x0, y0, x1, y1 = b
@@ -411,15 +461,16 @@ def container_ship(d, x, y, t):
     d.rectangle([x + 38, y - 18, x + 44, y - 6], fill=sh("white")); d.point([(x + 40, y - 15)], fill=em("lit") if L.night > 0.3 else sh("glass"))
 
 # ------------------------------------------------------------------ sky
-def sky(img, d, dl, t, stars=True):
+def sky(img, d, dl, t, stars=True, view=None):
     top = mixc(hx("#0B1026"), hx("#7EC8F0"), ease(dl)); bot = mixc(hx("#2A2550"), hx("#E8F4F8"), ease(dl))
     if 0.25 < dl < 0.75:
         k = 1 - abs(dl - 0.5) / 0.25; bot = mixc(bot, hx("#F3A56B"), k * 0.8); top = mixc(top, hx("#6A5C9A"), k * 0.4)
-    a = np.linspace(0, 1, CH)[:, None]
+    W_, H_ = img.size
+    y0, y1 = (0, CH) if view is None else (view[1], view[3])
+    a = np.clip(np.linspace(y0, y1, H_) / CH, 0, 1)[:, None]
     arr = (np.array(top)[None, None, :] * (1 - a[..., None]) + np.array(bot)[None, None, :] * a[..., None])
-    arr = np.repeat(arr, CW, axis=1).astype(np.uint8)
-    # dither banding into pixel steps
-    img.paste(Image.fromarray(arr.reshape(CH, CW, 3)))
+    arr = np.repeat(arr, W_, axis=1).astype(np.uint8)
+    img.paste(Image.fromarray(arr.reshape(H_, W_, 3)))
     if stars and dl < 0.45:
         k = (0.45 - dl) / 0.45
         for i in range(160):
@@ -469,11 +520,15 @@ def walkers(era, t):
         out.append(("c" if is_car else "p", gx, gy, i, axis))
     return out
 
-def render_world(era, t, dl, focus=None, extra=None):
-    """Return the full 960x640 world image at a given era, time and daylight."""
+def render_world(era, t, dl, focus=None, extra=None, view=None, K=1, post=None):
+    """Pixel style: the full 960x640 world. Smooth style (view+K): only the viewport, supersampled K times."""
     set_light(dl)
-    img = Image.new("RGB", (CW, CH)); d = ImageDraw.Draw(img)
-    sky(img, d, dl, t)
+    smooth = view is not None
+    if smooth:
+        img = Image.new("RGB", (int((view[2] - view[0]) * K), int((view[3] - view[1]) * K))); d = SD(ImageDraw.Draw(img), K, view[0], view[1])
+    else:
+        img = Image.new("RGB", (CW, CH)); d = ImageDraw.Draw(img)
+    sky(img, d, dl, t, view=view)
     clouds(d, t, dl)
     # slab under the board
     SL = 46
@@ -532,6 +587,24 @@ def render_world(era, t, dl, focus=None, extra=None):
                 base = "sand" if near_sand and era < 3 else ("grass2" if (gx + gy) % 2 else "grass")
                 if future and not near_sand: base = "grass3" if (gx + gy) % 2 else "grass"
                 d.polygon(q, fill=sh(base))
+    # soft shadows (smooth style)
+    if smooth:
+        mask = Image.new("L", img.size, 0); md = SD(ImageDraw.Draw(mask), K, view[0], view[1])
+        for b in PLAN:
+            if b["e0"] <= era <= b["e1"] + 0.1:
+                sd_ = shadow_of(0, b, era)
+                if sd_ and sd_[0] == "tree":
+                    _, gx, gy, h = sd_; x, y = P(gx + 0.5, gy + 0.5)
+                    md.ellipse([x - 4 + h * SHV[0] * 0.5, y - 2 + h * SHV[1] * 0.3, x + 6 + h * SHV[0] * 0.8, y + 3 + h * SHV[1] * 0.6], fill=150)
+                elif sd_: _shadow(md, *sd_)
+        for s_ in SPECIAL:
+            if not s_.get("anchor") and s_["e0"] <= era <= s_["e1"] + 0.1:
+                sd_ = shadow_of(1, s_, era)
+                if sd_: _shadow(md, *sd_)
+        mask = mask.filter(ImageFilter.GaussianBlur(K * 1.6))
+        a = np.asarray(img, dtype=np.float32); m = np.asarray(mask, dtype=np.float32)[..., None] / 255.0
+        tint = np.array([0.55, 0.58, 0.72], np.float32) if L.night < 0.5 else np.array([0.62, 0.64, 0.78], np.float32)
+        img = Image.fromarray((a * (1 - m * (1 - tint))).astype(np.uint8)); d = SD(ImageDraw.Draw(img), K, view[0], view[1])
     # objects in painter order
     fx = []
     objs = []
@@ -598,8 +671,15 @@ def render_world(era, t, dl, focus=None, extra=None):
             d.rectangle([x, y - 2 - fl, x + 1, y], fill=em("lit2")); d.point([(x, y - 3 - fl)], fill=em("lit"))
         elif f[0] == "blink":
             d.rectangle([f[1] - 1, f[2] - 1, f[1], f[2]], fill=em("red"))
+    if post: post(d, t)
     clouds(d, t * 1.5, dl, front=True)
     return img
+
+def _shadow(md, fp, h):
+    x0, y0, x1, y1 = fp
+    base = [P(x0, y0), P(x1, y0), P(x1, y1), P(x0, y1)]
+    top = [(x + h * SHV[0], y + h * SHV[1]) for x, y in base]
+    md.polygon(hull(base + top), fill=150)
 
 # ------------------------------------------------------------------ camera + post
 FW, FH = 1920, 1080
@@ -611,6 +691,33 @@ def vignette_arr():
         r = np.sqrt(((x - FW / 2) / (FW / 2)) ** 2 + ((y - FH / 2) / (FH / 2)) ** 2)
         _vig = (1 - 0.38 * np.clip(r - 0.45, 0, 1) ** 1.6).astype(np.float32)[..., None]
     return _vig
+
+def view_box(cx, cy, z, margin=0.0):
+    w, h = 480 / z, 270 / z
+    return (cx - w / 2 - margin, cy - h / 2 - margin, cx + w / 2 + margin, cy + h / 2 + margin)
+
+_tilt = None
+def shoot_smooth(img, bloom=0.4, tilt=1.0):
+    global _tilt
+    im = img.resize((FW, FH), Image.LANCZOS)
+    a = np.asarray(im, dtype=np.float32)
+    if tilt > 0:
+        if _tilt is None:
+            y = np.arange(FH)[:, None, None]; _tilt = np.clip((np.abs(y - FH * 0.55) - 200) / 300, 0, 1).astype(np.float32)
+        b = np.asarray(im.filter(ImageFilter.GaussianBlur(7)), dtype=np.float32)
+        a = a + (b - a) * _tilt * tilt
+    bloom *= 0.12 + 0.88 * L.night
+    if bloom > 0:
+        small = im.resize((240, 135), Image.BILINEAR); sm = np.asarray(small, dtype=np.float32)
+        lum = sm.max(axis=2, keepdims=True); br = sm * np.clip((lum - 170) / 85, 0, 1)
+        bb = Image.fromarray(br.astype(np.uint8)).filter(ImageFilter.GaussianBlur(5)).resize((FW, FH), Image.BILINEAR)
+        a = a + np.asarray(bb, dtype=np.float32) * bloom
+    # gentle filmic grade: lifted shadows, warm highlights
+    a = a / 255.0
+    a = 0.04 + a * 0.96
+    a = a * np.array([1.03, 1.0, 0.96], np.float32)
+    a *= vignette_arr()
+    return np.clip(a * 255, 0, 255).astype(np.uint8)
 
 def shoot(world, cx, cy, z, bloom=0.55):
     """Crop the world around (cx, cy) at zoom z (z=1 -> 480x270 world px on screen) and upscale crisp."""
