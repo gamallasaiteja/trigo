@@ -49,10 +49,10 @@ svg text{font:700 20px "Familjen Grotesk",system-ui,sans-serif}
   </div>
   <svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A light bulb with a neuron for a filament lights up inside a head in profile. Its spark climbs out of the mind and builds a small turning Earth, ringed by a mountain, people, a bank, a pencil, a robot, a satellite dish, a book, a cargo ship, a factory, a shop and a megaphone.">
     <g id="sky"><circle cx="410" cy="225" r="222" fill="var(--sky)"/><g id="clouds" fill="var(--white)"><path d="M206 160q3-19 22-18 9-20 30-13 18-6 24 13 19 0 19 18z"/><path d="M536 330q3-19 22-17 9-19 28-11 17-5 22 12 17 0 17 16z"/></g></g>
-    <path id="stem" fill="none" stroke="var(--rest)" stroke-width="7" stroke-linecap="round" d="M405 509C405 480 420 452 412 420S404 350 410 318"/>
+    <path id="stem" fill="none" stroke="var(--rest)" stroke-width="7" stroke-linecap="round" d="M410 464C410 450 416 440 412 420S404 350 410 318"/>
     <g id="plane"><g transform="scale(.75)"><path fill="var(--white)" d="M-26 -14L30 0L-26 14L-16 0z"/><path fill="var(--rest)" d="M-26 14L-16 0L30 0z"/></g></g>
     <path fill="var(--ink)" transform="translate(106.6 220.2) scale(.74)" d="M330 810C330 770 326 748 300 742C262 742 222 744 208 722C200 708 212 694 211 684C210 676 198 674 198 664C198 657 206 654 207 650C204 646 192 644 193 634C194 626 206 624 203 616C198 612 178 612 176 604C176 594 212 562 213 540C212 526 206 520 212 498A200 200 0 1 1 610 470C610 560 560 620 548 690C544 730 548 770 556 810Z"/>
-    <g id="neuron" fill="none" stroke-linecap="round"></g>
+    <g id="neuron" transform="translate(65.75 33.05) scale(.85)" fill="none" stroke-linecap="round"></g>
     <g id="globe"><circle r="95" fill="var(--sea)"/><path id="land" fill="var(--land)"/><path fill="var(--ink)" opacity=".16" d="M42 -85.200A95 95 0 0 1 -42 85.200A110 110 0 0 0 42 -85.200z"/><g id="ring"></g></g>
     <g id="sparks"></g>
   </svg>
@@ -116,7 +116,7 @@ for(let j=0;j<7;j++){const a=Math.PI/2+.5+(j+.5)*(6.283-1)/7;grow(SX+Math.cos(a)
 // a light bulb whose filament is a small neuron
 const GLASS='M386 606C386 588 360 580 360 552A45 45 0 0 1 450 552C450 580 424 588 424 606Z';
 $('neuron').innerHTML=`<g id="rays" stroke="var(--fire)" stroke-width="6">${[-215,-180,-145,-115,-65,-35,0,35].map(a=>`<path d="M${(SX+Math.cos(a*RAD)*60).toFixed(1)} ${(SY+Math.sin(a*RAD)*60).toFixed(1)}L${(SX+Math.cos(a*RAD)*74).toFixed(1)} ${(SY+Math.sin(a*RAD)*74).toFixed(1)}"/>`).join('')}</g>
-<path stroke="var(--rest)" stroke-width="6" d="M405 507C405 480 420 452 412 420"/><path fill="#26345c" d="${GLASS}"/><path id="light" fill="var(--fire)" d="${GLASS}"/>
+<path stroke="var(--rest)" stroke-width="8" d="M405 507C405 490.500 412 478.800 407.400 455"/><path fill="#26345c" d="${GLASS}"/><path id="light" fill="var(--fire)" d="${GLASS}"/>
 <g id="wire" stroke="#8592c4"><path stroke-width="3" d="M397 606L402 ${SY+4}M413 606L408 ${SY+4}"/>${rest}</g><g id="glow" stroke="#fff">${bins.map(b=>`<g opacity="0">${b}</g>`).join('')}</g><circle id="soma" cx="${SX}" cy="${SY}" r="7"/>
 <path stroke="#c3cbea" stroke-width="4" stroke-linejoin="round" d="${GLASS}"/><path stroke="#fff" stroke-width="4" opacity=".7" d="M372 548Q375 528 390 521"/>
 <path stroke="#c3cbea" stroke-width="8" d="M389 614H421M389 625H421"/><path fill="#8592c4" d="M393 632H417L411 641H399z"/>`;
