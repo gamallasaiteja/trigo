@@ -4,110 +4,125 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mindematics</title>
-<meta name="claude:search" content="One-screen homepage for Mindematics Ventures. A hand-inked neuron on a golden ground sends thoughts down its axon into a process diagram of formulas, joining Mind and Matics into one name. Company landing page, brand page, studio site.">
+<meta name="claude:search" content="One-screen homepage for Mindematics Ventures. In an illustrated animation on a golden ground, a thought lights up inside a head and spreads until shops, homes, towers and a crane rise from it, a world founded on the mind. Company landing page, brand page, animated hero.">
 <meta name="description" content="Mindematics Ventures turns ideas into businesses and knowledge into stories that inspire action.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=STIX+Two+Text:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
 <style>
-/* Golden ground and black ink, after the silver-stained slides that first showed neurons */
-:root{color-scheme:light;--bg:#f5b52e;--ink:#1d1206;--spark:#fff;--hit:#1b35c4}
+:root{color-scheme:light;--bg:#f5b52e;--pale:#fac95d;--ink:#1d1206;--white:#fff8ea;--cream:#ecd3a0;--blue:#1b35c4;--blue2:#12248c;--red:#d8431f;--red2:#a72f12}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.4 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
-main{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:space-between;gap:clamp(12px,2vh,28px);padding:clamp(18px,3vh,36px) max(4vw,16px) clamp(22px,4vh,44px);max-width:1680px;margin:auto}
+main{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:end;gap:0 2vw;padding-left:max(4.5vw,16px);max-width:1760px;margin:auto}
+.say{align-self:center;position:relative;z-index:1}
 h1,p{margin:0}
-.parts{display:grid;grid-template-columns:1.38fr 1fr;gap:20px}
-.parts b{display:block;font-size:clamp(28px,3vw,42px);line-height:1.1;letter-spacing:-.02em}
-svg{display:block;width:100%;height:auto;max-height:60vh;overflow:visible}
-svg text{font:30px "STIX Two Text",Georgia,serif;fill:var(--ink);transition:fill .5s}
-svg i,svg .i{font-style:italic}
-.lit text{fill:var(--hit)}.lit .n{fill:var(--hit)}.n{fill:var(--ink);transition:fill .5s}
-.sum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px clamp(28px,5vw,88px);align-items:end}
-h1 span{display:block;font-size:clamp(20px,2vw,28px);letter-spacing:0;line-height:1.3;font-weight:500}
-h1{font-size:clamp(58px,9.6vw,164px);line-height:.95;letter-spacing:-.05em;font-weight:700}
-.sum p{font-size:clamp(21px,2vw,30px);line-height:1.25;max-width:27em;text-wrap:balance;padding-bottom:.35em}
-@media(max-width:700px){.sum{grid-template-columns:minmax(0,1fr)}h1{font-size:17.2vw}svg{max-height:none}.parts{grid-template-columns:1fr 1fr}.parts p{font-size:16px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+h1{font-size:clamp(56px,8.4vw,150px);line-height:.95;letter-spacing:-.05em;font-weight:700}
+p{font-size:clamp(21px,2vw,31px);line-height:1.28;max-width:24em;margin-top:.9em;text-wrap:balance}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;min-height:44px;margin-top:18px;text-decoration:underline;text-underline-offset:5px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+svg{display:block;width:100%;height:min(100vh,64vw);height:min(100svh,64vw);overflow:visible}
+.w{fill:var(--ink);transition:fill .5s}.dk .w{fill:var(--pale)}.lit .w{fill:var(--bg)}.dk.lit .w{fill:#fff}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding:28px 0 0;align-content:space-between}.say{padding-inline:max(5vw,16px)}h1{font-size:min(17vw,112px)}button{margin-top:8px}svg{height:auto;max-height:none;aspect-ratio:1}}
 </style>
 </head>
 <body>
 <main>
-  <div class="parts">
-    <p><b>Mind</b>A thought, a neuron</p>
-    <p><b>Matics</b>Process, formulas and more</p>
-  </div>
-  <svg id="art" role="img" aria-label="A neuron whose axon straightens into a process diagram ending in formulas"></svg>
-  <div class="sum">
-    <h1><span>Together,</span>Mindematics</h1>
+  <div class="say">
+    <h1>Mindematics</h1>
     <p>Mindematics Ventures turns ideas into businesses and knowledge into stories that inspire action.</p>
+    <button id="again">Watch it build again</button>
   </div>
+  <svg id="art" viewBox="0 0 800 800" preserveAspectRatio="xMidYMax meet" role="img" aria-label="A thought lights up inside a head in profile and spreads outward. Where it reaches the surface, homes, shops, towers and a crane rise, forming a small world built on the mind.">
+    <circle cx="410" cy="470" r="372" fill="var(--pale)"/>
+    <g id="clouds" fill="var(--white)"><path d="M70 262q4-26 30-24 12-28 42-18 24-8 32 18 26 0 26 24z"/><path d="M640 170q4-22 26-20 12-24 36-14 22-6 28 16 22 0 22 18z"/></g>
+    <g id="plane"><path fill="var(--white)" d="M-26 -14L30 0L-26 14L-16 0z"/><path fill="var(--cream)" d="M-26 14L-16 0L30 0z"/></g>
+    <g id="world"></g>
+    <path fill="var(--ink)" d="M330 800C330 770 326 748 300 742C262 742 222 744 208 722C200 708 212 694 211 684C210 676 198 674 198 664C198 657 206 654 207 650C204 646 192 644 193 634C194 626 206 624 203 616C198 612 178 612 176 604C176 594 212 562 213 540C212 526 206 520 212 498A200 200 0 1 1 610 470C610 560 560 620 548 690C544 730 548 770 556 800Z"/>
+    <path id="road" d="M212 498A200 200 0 1 1 610 470" fill="none" stroke="var(--red)" stroke-width="9" stroke-linecap="round"/>
+    <g id="van"><path fill="var(--white)" d="M-17 -23h22v18h-22z"/><path fill="var(--blue)" d="M6 -18h8l6 7v6H6z"/><circle cx="-9" cy="-4" r="4.5"/><circle cx="12" cy="-4" r="4.5"/></g>
+    <g id="mind" fill="none" stroke-linecap="round"></g>
+    <circle id="halo" cx="404" cy="520" r="30" fill="var(--bg)" opacity=".3"/>
+    <circle id="core" cx="404" cy="520" r="15" fill="#fff"/>
+    <g id="sparks" fill="#fff"></g>
+  </svg>
 </main>
 <script>
 {
-const art=document.getElementById('art');
-const sub=t=>`<tspan dy="7" font-size="68%">${t}</tspan><tspan dy="-7">\u200b</tspan>`;
-const sup=t=>`<tspan dy="-10" font-size="68%">${t}</tspan><tspan dy="10">\u200b</tspan>`;
-const i=t=>`<tspan class="i">${t}</tspan>`;
-// weighted sum in a neuron, net present value, expected value, Bayes' rule, profit-maximising output
-const FORMULAS=[
-  `${i('y')} = ${i('f')} (Σ ${i('w')}${sub('i')}${i('x')}${sub('i')} + ${i('b')})`,
-  `NPV = Σ ${i('C')}${sub('t')} / (1 + ${i('r')})${sup('t')}`,
-  `E[${i('X')}] = Σ ${i('x p')}(${i('x')})`,
-  `P(${i('A')}|${i('B')}) = P(${i('B')}|${i('A')}) P(${i('A')}) / P(${i('B')})`,
-  `MR = MC`
+const $=id=>document.getElementById(id),CX=410,CY=470,R=200,OX=404,OY=520;
+const box=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--${f})"/>`;
+const tower=(w,h,f,s,cols,extra='')=>{
+  let o=box(-w/2,-h,w,h+8,f)+box(w/2-w*.24,-h,w*.24,h+8,s);
+  const iw=w*.76,g=iw/cols;
+  for(let y=-h+12;y<-20;y+=17)for(let c=0;c<cols;c++)o+=`<rect class="w" x="${(-w/2+g*c+g*.27).toFixed(1)}" y="${y}" width="${(g*.5).toFixed(1)}" height="9"/>`;
+  return o+extra;
+};
+const house=(w,h,f,s)=>box(-w/2,-h,w,h+8,f)+box(w/2-9,-h,9,h+8,s)+`<path fill="var(--red)" d="M${-w/2-5} ${-h}L0 ${-h-24}L${w/2+5} ${-h}z"/><rect class="w" x="${-w/2+7}" y="${-h+10}" width="10" height="11"/><path fill="var(--ink)" d="M-1 -16h10V8H-1z"/>`;
+const tree=k=>`<path stroke="var(--ink)" stroke-width="5" d="M0 6V${-26*k}"/><circle cy="${-40*k}" r="${17*k}" fill="#2f7a3d"/><path fill="#1f5a2c" d="M0 ${-57*k}a${17*k} ${17*k} 0 0 1 0 ${34*k}q${12*k} ${-17*k} 0 ${-34*k}"/>`;
+const shop=box(-30,-52,60,60,'white')+box(18,-52,12,60,'cream')+`<path fill="var(--red)" d="M-34 -52h68l5 19h-78z"/><path fill="var(--white)" d="M-21 -52h13l-1 19h-15zM5 -52h13l4 19H6z"/><rect class="w" x="-24" y="-26" width="24" height="17"/><path fill="var(--ink)" d="M5 -26h11V8H5z"/>`;
+const works=box(-31,-44,62,52,'red')+box(19,-44,12,52,'red2')+`<path fill="var(--red)" d="M-31 -44v-18l20 18v-18l20 18v-18l22 18z"/>`+box(17,-92,11,50,'ink')+[-22,-5].map(x=>`<rect class="w" x="${x}" y="-28" width="11" height="12"/>`).join('');
+const site=box(-24,-62,48,70,'blue')+box(12,-62,12,70,'blue2')+[-52,-35].map(y=>[-18,-4].map(x=>`<rect class="w" x="${x}" y="${y}" width="8" height="9"/>`).join('')).join('')
+ +`<path fill="none" stroke="var(--ink)" stroke-width="4" d="M-22 -62v-44h42v44M-1 -62v-44M-22 -84h42"/><path fill="none" stroke="var(--ink)" stroke-width="5" d="M34 6V-176M-46 -156H62M34 -176L-40 -156M34 -176L58 -156"/><path fill="var(--ink)" d="M48 -156h15v17H48z"/><g class="hook"><path stroke="var(--ink)" stroke-width="2.5" d="M0 -154v26"/><path fill="var(--red)" d="M-12 -128h24v8h-24z"/></g>`;
+const mill=`<path fill="var(--white)" d="M-4 8L-2 -96H2L4 8z"/><g class="fan" transform="translate(0 -96)">${[0,120,240].map(a=>`<path fill="var(--white)" transform="rotate(${a})" d="M-3 0L0 -44L5 -6z"/>`).join('')}<circle r="5" fill="var(--ink)"/></g>`;
+// what gets built, in order: angle round the head, drawing, dark walls?
+const THINGS=[
+ [-9,shop],[-27,house(40,40,'white','cream')],[11,tower(44,118,'blue','blue2',3),1],[-44,tower(42,92,'red','red2',3),1],[30,site,1],
+ [-62,house(38,34,'white','cream')],[50,works,1],[67,tower(38,74,'white','cream',2)],[-77,tree(.95)],[81,mill]
 ];
-const SHAPES=[(x,y)=>`<circle class="n" cx="${x}" cy="${y}" r="11"/>`,(x,y)=>`<path class="n" d="M${x-11} ${y-11}h22v22h-22z"/>`,(x,y)=>`<path class="n" d="M${x} ${y-15}l15 15-15 15-15-15z"/>`];
-let routes=[],rows=[],spark,wide=null;
+$('world').innerHTML=THINGS.map(([a,d,k])=>`<g transform="rotate(${a} ${CX} ${CY}) translate(${CX} ${CY-R}) scale(1.24)"><g class="${k?'dk':''}">${d}</g></g>`).join('');
+const things=[...$('world').children].map(g=>g.firstChild);
+// thoughts branch out from one point to the ground beneath each thing
+let html='';
+THINGS.forEach(([a],i)=>{
+  const t=a*Math.PI/180,x=CX+Math.sin(t)*(R-11),y=CY-Math.cos(t)*(R-11),mx=OX+(x-OX)*.42,my=OY+(y-OY)*.5,b=i%2?16:-16;
+  html+=`<path class="p" stroke="var(--bg)" stroke-width="5" d="M${OX} ${OY}C${(mx*.6+OX*.4+b).toFixed(1)} ${(my*.8+OY*.2).toFixed(1)} ${(mx+b).toFixed(1)} ${my.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}"/>`;
+});
+$('mind').innerHTML=html;
+const paths=[...document.querySelectorAll('.p')],lens=paths.map(p=>p.getTotalLength());
+let tw='';
+paths.forEach((p,i)=>[.45,.62,.78].forEach((f,j)=>{ // side twigs, so it reads as living thought
+  const q=p.getPointAtLength(lens[i]*f),n=p.getPointAtLength(lens[i]*f+3),a=Math.atan2(n.y-q.y,n.x-q.x)+((i+j)%2?.75:-.75),l=30-j*6;
+  const ex=q.x+Math.cos(a)*l,ey=q.y+Math.sin(a)*l;
+  tw+=`<g class="t" data-i="${i}" data-f="${f}"><path stroke="var(--bg)" stroke-width="2.5" d="M${q.x.toFixed(1)} ${q.y.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="3.5" fill="var(--bg)"/></g>`;
+}));
+$('mind').insertAdjacentHTML('beforeend',tw);
+const twigs=[...document.querySelectorAll('.t')].map(e=>[e,+e.dataset.i,+e.dataset.f]);
+$('sparks').innerHTML=THINGS.map(()=>'<circle r="7" opacity="0"/>').join('');
+const sparks=[...$('sparks').children],fan=document.querySelector('.fan'),hook=document.querySelector('.hook'),road=$('road'),rl=road.getTotalLength();
+road.style.strokeDasharray=rl;paths.forEach((p,i)=>p.style.strokeDasharray=lens[i]);
 
-function neuron(cx,cy,k,axis){           // axis: direction the axon leaves in
-  let s=11;const R=()=>(s=(s*16807)%2147483647)/2147483647;for(let j=0;j<5;j++)R();
-  let out='';
-  const grow=(x,y,a,w,len,d)=>{
-    for(let n=0;n<4;n++){
-      const b=a+(R()-.5)*.5,l=len/4,x2=x+Math.cos(b)*l,y2=y+Math.sin(b)*l,m=(a+b)/2;
-      out+=`<path stroke-width="${w.toFixed(1)}" d="M${x.toFixed(1)} ${y.toFixed(1)}Q${(x+Math.cos(m)*l*.5+(R()-.5)*4*k).toFixed(1)} ${(y+Math.sin(m)*l*.5+(R()-.5)*4*k).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}"/>`;
-      if(d<3&&R()<.5){const c=b+(R()<.5?1.4:-1.4);out+=`<path stroke-width="${(1.4*k).toFixed(1)}" d="M${x2.toFixed(1)} ${y2.toFixed(1)}l${(Math.cos(c)*8*k).toFixed(1)} ${(Math.sin(c)*8*k).toFixed(1)}"/>`}
-      x=x2;y=y2;a=b;w*=.9;
-    }
-    if(d){const f=.32+R()*.25;grow(x,y,a-f,w*.8,len*.78,d-1);grow(x,y,a+f,w*.8,len*.78,d-1)}
-  };
-  const N=8;for(let j=0;j<N;j++){const a=axis+.62+(j+.5)*(6.283-1.24)/N;grow(cx+Math.cos(a)*24*k,cy+Math.sin(a)*24*k,a,11*k,66*k,3)}
-  let blob='';for(let j=0;j<=48;j++){const a=j/48*6.2832,r=(33+5*Math.cos((a-axis-.62)*N*6.283/(6.283-1.24)+3.1))*k;blob+=`${j?'L':'M'}${(cx+Math.cos(a)*r).toFixed(1)} ${(cy+Math.sin(a)*r).toFixed(1)}`}
-  return `<g fill="none" stroke="var(--ink)" stroke-linecap="round">${out}</g><path fill="var(--ink)" d="${blob}z"/><circle cx="${cx}" cy="${cy}" r="${13*k}" fill="var(--bg)"/><circle cx="${cx}" cy="${cy}" r="${5*k}" fill="var(--ink)"/>`;
+const cl=x=>Math.max(0,Math.min(1,x)),ease=x=>x*x*(3-2*x),pop=x=>x<=0?0:x>=1?1:1+2.4*(x-1)**3+1.4*(x-1)**2;
+const START=1.1,STEP=.72,GROW=1.05,RISE=.95,DONE=START+STEP*(THINGS.length-1)+GROW+RISE;
+const place=(el,f,flip)=>{const a=(f-90)*Math.PI/180;el.setAttribute('transform',`translate(${CX+Math.cos(a)*(R+4)} ${CY+Math.sin(a)*(R+4)}) rotate(${f})${flip?' scale(-1 1)':''}`)};
+function frame(t){
+  const on=pop(cl(t/.8)),beat=1+.12*Math.sin(t*3);
+  $('core').setAttribute('r',15*on*beat);$('halo').setAttribute('r',on*(32+6*Math.sin(t*3)));
+  THINGS.forEach((_,i)=>{
+    const s=START+STEP*i,g=ease(cl((t-s)/GROW)),h=pop(cl((t-s-GROW+.08)/RISE));
+    paths[i].style.strokeDashoffset=lens[i]*(1-g);paths[i].style.opacity=g?1:0;
+    // once the world stands, new thoughts keep reaching it and lighting its windows
+    const L=THINGS.length*.8,u=t>DONE?((t-DONE-i*3%THINGS.length*.8)%L+L)%L:9,k=t>DONE&&t-DONE>=i*3%THINGS.length*.8?u/1.1:9;
+    const run=g<1?g:k<1?ease(k):-1,sp=sparks[i];
+    if(run>0){const q=paths[i].getPointAtLength(lens[i]*run);sp.setAttribute('cx',q.x);sp.setAttribute('cy',q.y)}
+    sp.setAttribute('opacity',run>0?1:0);
+    const hop=k>=1&&k<1.5?Math.sin((k-1)*2*Math.PI)*.07:0;
+    things[i].setAttribute('transform',`scale(${(.55+.45*cl(h)).toFixed(3)} ${Math.max(0,h+hop).toFixed(3)})`);
+    things[i].style.visibility=h?'':'hidden';things[i].classList.toggle('lit',k>=1&&k<4);
+  });
+  for(const [e,i,f] of twigs)e.style.opacity=cl(((t-START-STEP*i)/GROW-f)*4);
+  road.style.strokeDashoffset=rl*(1-ease(cl((t-START-GROW)/5)));
+  const v=t-DONE+1.5;$('van').style.visibility=v>0?'':'hidden';
+  if(v>0){const c=v/9%2,f=ease(c<1?c:2-c);place($('van'),-88+176*f,c>=1)}
+  const pl=(t-DONE+2)/16;$('plane').style.visibility=pl>0?'':'hidden';
+  if(pl>0){const a=-100+(pl%1)*200;$('plane').setAttribute('transform',`rotate(${a} ${CX} ${CY}) translate(${CX} ${CY-R-236+8*Math.sin(t*2)})`)}
+  fan.setAttribute('transform',`translate(0 -96) rotate(${t*70%360})`);
+  hook.setAttribute('transform',`translate(${-14+20*Math.sin(t*.9)} 0)`);
+  $('clouds').setAttribute('transform',`translate(${10*Math.sin(t*.25)} 0)`);
 }
-function draw(){
-  const w=art.clientWidth>=600;if(w===wide)return;wide=w;
-  let axon,ys,x0,tx,cell,size;
-  if(w){
-    art.setAttribute('viewBox','0 0 1200 470');cell=neuron(262,236,1,0);
-    axon='M290 236C390 236 400 296 480 284S590 235 650 235';ys=[45,140,235,330,425];x0=752;tx=790;size=31;
-    routes=ys.map(y=>{const d=Math.abs(y-235),g=y<235?-1:1;return axon+(d?`H680L710 ${235+g*30}V${y-g*30}L740 ${y}H${x0}`:`H${x0}`)});
-  }else{
-    art.setAttribute('viewBox','0 0 400 640');cell=neuron(200,165,.78,1.5708);
-    axon='M200 188C200 250 236 280 190 312S36 316 36 366';ys=[404,458,512,566,620];x0=78;tx=102;size=23;
-    routes=ys.map(y=>axon+`V${y-14}L50 ${y}H${x0}`);
-  }
-  art.innerHTML=cell
-    +`<g fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${routes.map(r=>`<path class="r" d="${r}"/>`).join('')}</g>`
-    +`<path d="${axon}" fill="none" stroke="var(--ink)" stroke-width="${w?15:12}" stroke-linecap="round" stroke-dasharray="${w?'34 30':'26 24'}" stroke-dashoffset="-24"/>`
-    +ys.map((y,n)=>`<g class="row">${SHAPES[n%3](x0,y)}<text x="${tx}" y="${y+size*.32}" style="font-size:${size}px">${FORMULAS[n]}</text></g>`).join('')
-    +`<circle id="spark" r="${w?9:7}" fill="var(--spark)" stroke="var(--ink)" stroke-width="3" opacity="0"/>`;
-  rows=[...art.querySelectorAll('.row')];routes=[...art.querySelectorAll('.r')];spark=document.getElementById('spark');
-}
-draw();const ro=new ResizeObserver(draw);ro.observe(art);
-
-// one thought at a time: it leaves the cell, follows the axon and lights a formula
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches){
-  let n=0,t0=null;const RUN=2400,REST=1100;
-  const tick=t=>{
-    t0??=t;const e=t-t0,p=Math.min(e/RUN,1),r=routes[n];
-    const q=p*p*(3-2*p),pt=r.getPointAtLength(r.getTotalLength()*q);
-    spark.setAttribute('cx',pt.x);spark.setAttribute('cy',pt.y);spark.setAttribute('opacity',p<1?1:0);
-    rows.forEach((g,j)=>g.classList.toggle('lit',p===1&&j===n));
-    if(e>RUN+REST){n=(n+2)%routes.length;t0=t}
-    requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches){frame(DONE+4.5);$('again').hidden=true}
+else{
+  let t0=null;const tick=n=>{t0??=n;frame((n-t0)/1000);requestAnimationFrame(tick)};
+  frame(0);requestAnimationFrame(tick);
+  $('again').onclick=()=>{t0=null};
 }
 }
 </script>
