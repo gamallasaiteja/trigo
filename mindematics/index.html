@@ -8,7 +8,7 @@
 <meta name="description" content="Mindematics helps entrepreneurs turn ideas into businesses, with strategy and technology.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&family=Young+Serif&display=swap">
 <style>
 :root{color-scheme:light;--page:#fff;--sky:#bfe5f3;--sea:#1f7ec2;--land:#5bb56a;--ink:#16213d;--rest:#5d6b9c;--fire:#ffd34d;--bg:#ffc63d;--pale:#ffe08a;--white:#fff;--cream:#dfe5ee;--blue:#3b55dc;--blue2:#283da8;--red:#ff5b49;--red2:#cc3a2c;--leaf:#2f8f4e;--leaf2:#1f6a38}
 *{box-sizing:border-box;min-width:0}
@@ -17,7 +17,7 @@ main{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minma
 .say{align-self:center;position:relative;z-index:1}
 h1,p{margin:0}
 h1{font-size:clamp(48px,6vw,107px);line-height:.95;letter-spacing:.015em;font-weight:700;text-transform:uppercase}
-p{font-size:clamp(27px,2.7vw,46px);line-height:1.22;font-weight:500;color:#e33d29;max-width:17em;margin-top:.8em;text-wrap:balance}
+p{font-size:clamp(27px,2.7vw,46px);line-height:1.25;font-family:"Young Serif",Georgia,serif;font-weight:400;color:#e33d29;max-width:17em;margin-top:.8em;text-wrap:balance}
 #what{opacity:0}
 #tag.in~#what{opacity:1;transition:opacity .7s .7s}
 #what a{display:inline-flex;align-items:center;min-height:50px;padding:0 26px;margin-top:20px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
@@ -40,7 +40,7 @@ svg text{font:700 20px "Familjen Grotesk",system-ui,sans-serif}
 @keyframes tag{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}@keyframes draw{0%,100%{transform:translateX(-12px)}50%{transform:translateX(12px)}}@keyframes spin{50%{transform:scaleX(.12)}}@keyframes rise{0%{transform:translateY(12px);opacity:0}25%{opacity:1}100%{transform:translateY(-26px);opacity:0}}
 @keyframes wave{50%{transform:rotate(26deg)}}@keyframes beam{0%{opacity:0}35%{opacity:1}100%{opacity:0}}@keyframes bob{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg) translateY(-2px)}}
 @keyframes belt{from{transform:translateX(0)}to{transform:translateX(22px)}}@keyframes blink{0%,92%,100%{transform:none}96%{transform:scaleY(.1)}}@keyframes flag{50%{transform:scaleX(.82) skewY(6deg)}}
-@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding:28px 0 0;align-content:space-between}.say{padding-inline:max(5vw,16px)}h1{font-size:min(12.8vw,92px)}#again{margin-top:0}svg{height:auto;aspect-ratio:1/1.02}}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);padding:28px 0 0;align-content:space-between}.say{padding-inline:max(5vw,16px)}h1{font-size:min(12.8vw,92px)}#tag{font-size:min(6.5vw,42px)}#again{margin-top:0}svg{height:auto;aspect-ratio:1/1.02}}
 @media(prefers-reduced-motion:reduce){.a{animation:none}.caret{display:none}#tag.in,#tag.in~#what{transition:none}}
 </style>
 </head>
