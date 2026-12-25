@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mindematics</title>
-<meta name="claude:search" content="Animated homepage for Mindematics, a venture company, in the pixel art style of its video series. A head with a light bulb becomes hands trading wheat for a clay pot, then a small globe that grows from forest to future city. Sections cover ventures for entrepreneurs, originals and about. Company website, startup studio.">
+<meta name="claude:search" content="Animated homepage for Mindematics, a venture company, in the pixel art style of its video series. A head with a light bulb, hands trading wheat for a clay pot, then thoughts leaving the mind and becoming a shop, bank, robot and more on a small globe. Sections cover ventures for entrepreneurs, originals and about.">
 <meta name="description" content="Mindematics turns ideas into businesses and knowledge into stories that inspire action.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,7 +75,7 @@ h1{font-size:min(15.4vw,104px)}.ask{font-size:min(7vw,44px);margin-top:20px}
 <p class="later">Business shaped who we are. For as long as we need one another, it will shape who we become.</p>
 <a class="btn later" href="#ventures">Explore Mindematics</a>
 </main>
-<div class="art" id="art" role="img" aria-label="Pixel art that changes in turn: a head with a lit bulb inside it; two hands trading wheat for a clay pot; and a small globe above the head that grows from forest to farms, to an old town, to a city at night and a green future city"><canvas id="pix"></canvas></div>
+<div class="art" id="art" role="img" aria-label="Pixel art that changes in turn: a head with a lit bulb inside it; two hands trading wheat for a clay pot; and a small globe above the head. Each thought leaves the bulb, runs round the globe while a paper plane circles, and becomes a mountain, bank, megaphone, shop, factory, pencil, satellite dish, robot, ship, group of people or book"><canvas id="pix"></canvas></div>
 <button class="ctl" id="ctl">Pause</button>
 </div>
 <section id="ventures">
@@ -96,25 +96,30 @@ h1{font-size:min(15.4vw,104px)}.ask{font-size:min(7vw,44px);margin-top:20px}
 const EMAIL='';
 if(EMAIL){const a=document.createElement('a');a.className='btn';a.href='mailto:'+EMAIL;a.textContent='Start a conversation: '+EMAIL;document.getElementById('contact').append(a)}
 
-// PIXELS. The full stop bursts into pixels that form the head, then the exchange, then the world, which ages in place.
+// PIXELS. The full stop bursts into pixels that form the head, then the exchange, then the mind with a bare Earth above it.
+// There the bulb fires: each thought climbs out of the head, runs round the globe and becomes something where it lands.
 const $=i=>document.getElementById(i),hero=$('hero'),word=$('word'),dot=$('dot'),art=$('art'),cv=$('pix'),g=cv.getContext('2d'),ctl=$('ctl');
-const W=480,H=300,FLY=2100,AGE=700,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-// how long each picture stays, in milliseconds
-const HOLD=[4000,4500,1300,1500,1500,1900,3800],flies=i=>i<3;
-let grids,sets=[],N=0,k=0,img,buf,cur=0,from=-1,t=0,last=0,mode='idle',paused=false,seen=true;
+const W=480,H=300,FLY=2100,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// how long the head and the exchange stay, and the finished world, in milliseconds
+// the Earth: longitude facing us at the start, degrees turned a second, tilt towards us
+const START=95,TURN=9,TILT=.3;
+const HOLD=[2400,3200,5000];
+// the building of the world: first thought, gap between thoughts, climb out of the head, run round the globe, pop up
+const FIRST=500,GAP=1150,CLIMB=520,ROUND=650,POP=380,CX=331,CY=126,R=50,BULB=229;
+let grids,earth,things,LIVE,sets=[],N=0,k=0,img,buf,cur=0,from=-1,t=0,last=0,mode='idle',paused=false,seen=true;
 const rand=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)},ease=x=>x<.5?4*x*x*x:1-(2-2*x)**3/2;
-const noise=Float32Array.from({length:W*H},(_,i)=>rand(i+.3));
 
 function load(im){
-  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
-  const d=new Uint32Array(x.getImageData(0,0,W,H).data.buffer);for(let i=0;i<d.length;i++)if(d[i]>>>24<128)d[i]=0;return d;
+  const w=im.naturalWidth,h=im.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+  const d=new Uint32Array(x.getImageData(0,0,w,h).data.buffer);for(let i=0;i<d.length;i++)if(d[i]>>>24<128)d[i]=0;d.w=w;d.h=h;return d;
 }
 // the coloured cells of a picture, ordered loosely left to right so that neighbours travel together
 function cells(d){const o=[];for(let i=0;i<d.length;i++)if(d[i])o.push([i%W+rand(i)*W*.22,i]);return Uint32Array.from(o.sort((a,b)=>a[0]-b[0]),e=>e[1])}
 let P;
 function prepare(){
-  for(const i of [0,1,2,6])sets[i]=cells(grids[i]);
-  N=Math.max(...sets.filter(Boolean).map(s=>s.length));
+  LIVE=FIRST+GAP*(things.length-1)+CLIMB+ROUND+POP;grids[2]=world(-1);grids[3]=world(1e9);
+  grids.forEach((d,i)=>sets[i]=cells(d));
+  N=Math.max(...sets.map(s=>s.length));
   P=new Float32Array(N*3);for(let i=0;i<N;i++){P[i*3]=rand(i+.5);P[i*3+1]=rand(i+7.7)*2-1;P[i*3+2]=rand(i+3.1)*2-1}
 }
 function size(){
@@ -124,11 +129,65 @@ function size(){
 function block(x,y,c){let o=y*k*W*k+x*k;for(let q=0;q<k;q++,o+=W*k)for(let z=0;z<k;z++)buf[o+z]=c}
 // where the full stop sits, in picture cells: the first burst starts here
 function spot(){const d=dot.getBoundingClientRect(),c=cv.getBoundingClientRect(),z=W/c.width;return [(d.left+d.width/2-c.left)*z,(d.bottom-d.height*.24-c.top)*z]}
+// the world t milliseconds after the bulb starts firing
+const rgb=(r,v,b)=>(255<<24|b<<16|v<<8|r)>>>0,GLOW=rgb(255,227,138),HOT=rgb(255,255,255),LAND=[rgb(127,190,82),rgb(109,170,68),rgb(78,130,54)],WOOD=[rgb(98,165,64),rgb(84,146,56),rgb(62,112,46)],SEA=[rgb(56,140,204),rgb(47,127,184),rgb(35,98,148)],ICE=[rgb(255,255,255),rgb(228,238,246),rgb(186,204,220)],FOLD=rgb(159,176,204),EDGE=rgb(29,45,80),clamp=x=>Math.max(0,Math.min(1,x));
+function world(t){
+  const o=grids[2].slice(),put=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<W&&y<H)o[y*W+x]=c};
+  const at=i=>FIRST+GAP*i,land=i=>at(i)+CLIMB+ROUND;
+  // things stand behind the globe's edge and grow out of it
+  things.forEach(([a,x0,y0,d],i)=>{
+    const u=clamp((t-land(i))/POP);if(!u)return;
+    const z=u<1?1+2.4*(u-1)**3+1.4*(u-1)**2:1,q=a*Math.PI/180,bx=CX+Math.sin(q)*R,by=CY-Math.cos(q)*R;
+    if(z<=.05)return;const s=Math.max(1,z);
+    for(let y=Math.floor(by+(y0-by)*s);y<=by+(y0+d.h-by)*s;y++)for(let x=Math.floor(bx+(x0-bx)*s);x<=bx+(x0+d.w-bx)*s;x++){
+      const X=Math.floor(bx+(x+.5-bx)/z)-x0,Y=Math.floor(by+(y+.5-by)/z)-y0;
+      if(X>=0&&Y>=0&&X<d.w&&Y<d.h&&d[Y*d.w+X])put(x,y,d[Y*d.w+X]);
+    }
+  });
+  // the Earth turns behind its ring of things: each cell looks up the land under it
+  const turn=TURN*Math.max(0,Math.min(t,LIVE+HOLD[2]))/1000,ct=Math.cos(TILT),st=Math.sin(TILT);
+  for(let i=0;i<4*R*R;i++){
+    const x=(i%(2*R)-R+.5)/R,y=((i/(2*R)|0)-R+.5)/R,q=x*x+y*y;if(q>=1)continue;
+    const z=Math.sqrt(1-q),up=-y*ct+z*st,lat=Math.asin(up)*180/Math.PI,lon=Math.atan2(x,z*ct+y*st)*180/Math.PI+START-turn;
+    const u=Math.floor((lon+540)%360+360)%360,v=Math.min(179,Math.floor(90-lat)),dry=earth[v*360+u];
+    const k=x*.55+y*.75>.68?2:x*.55+y*.75>.4?1:0,ice=lat>74||lat<-66;
+    o[((i/(2*R)|0)+CY-R)*W+i%(2*R)+CX-R]=(ice&&dry?ICE:dry?(Math.abs(lat)<14?WOOD:LAND):SEA)[k];
+  }
+  // the paper plane circles twice while the world is up, out from behind the head and back again
+  const lap=(LIVE+HOLD[2])/2,f=t/lap;
+  if(t>0&&f<2){
+    const b=grids[2],hid=(x,y)=>y>203&&b[y*W+x]&&(b[y*W+x]>>>16&255)<235,ring=q=>[CX+Math.sin(q)*83,CY-Math.cos(q)*83];
+    const q=Math.PI+f*2*Math.PI,[x0,y0]=ring(q),ux=Math.cos(q),uy=Math.sin(q);
+    const inside=(x,y)=>{const u=(x-x0)*ux+(y-y0)*uy,v=(y-y0)*ux-(x-x0)*uy;if(u>13||u<-12)return 0;const e=(13-u)*.27,i=u<-7?(-7-u)*1.25:0;return Math.abs(v)<=e&&Math.abs(v)>=i?(v>0?2:1):0};
+    for(let k=1;k<5;k++){const [x,y]=ring(q-.17-k*.055).map(Math.round);if(!hid(x,y))put(x,y,FOLD)}
+    for(let y=Math.floor(y0)-16;y<y0+16;y++)for(let x=Math.floor(x0)-16;x<x0+16;x++){
+      if(hid(x,y))continue;const c=inside(x,y);
+      if(c)put(x,y,c===2?FOLD:HOT);else if(inside(x+1,y)||inside(x-1,y)||inside(x,y+1)||inside(x,y-1))put(x,y,EDGE);
+    }
+  }
+  // thoughts on their way
+  things.forEach(([a],i)=>{
+    const u=t-at(i);if(u<0||u>CLIMB+ROUND+260)return;
+    if(u<330){const f=u/330,r=12+f*7;for(let k=0;k<12;k++){const q=k*Math.PI/6;for(let e=0;e<3;e+=.5)put(CX+Math.cos(q)*(r+e),BULB+Math.sin(q)*(r+e),GLOW)}}
+    const where=v=>{
+      if(v<CLIMB)return [CX,BULB-12+(CY+R+4-BULB+12)*ease(clamp(v/CLIMB))];
+      const d=((a-180+540)%360)-180,q=(180+d*ease(clamp((v-CLIMB)/ROUND)))*Math.PI/180;return [CX+Math.sin(q)*(R+4),CY-Math.cos(q)*(R+4)];
+    };
+    if(u<CLIMB+ROUND){
+      for(let k=9;k>0;k--){const v=u-k*13;if(v<0)continue;const [x,y]=where(v),n=k<5?1:0;for(let p=0;p<=n;p++)for(let q=0;q<=n;q++)put(x+p,y+q,GLOW)}
+      const [x,y]=where(u);for(let p=-2;p<=2;p++)for(let q=-2;q<=2;q++)if(Math.abs(p)+Math.abs(q)<4)put(x+p,y+q,Math.abs(p)+Math.abs(q)<2?HOT:GLOW);
+    }else{
+      const f=(u-CLIMB-ROUND)/260,[x,y]=where(u);for(let k=0;k<10;k++){const q=k*Math.PI/5,e=4+f*13;put(x+Math.cos(q)*e,y+Math.sin(q)*e,k%2?HOT:GLOW)}
+    }
+  });
+  return o;
+}
+function show(d){buf.fill(0);for(let i=0;i<W*H;i++)if(d[i])block(i%W,i/W|0,d[i]);g.putImageData(img,0,0)}
 let src=[0,0];
 function draw(p){
   buf.fill(0);const B=grids[cur],A=from<0?null:grids[from];
-  if(p>=1||!flies(cur)){for(let i=0;i<W*H;i++){const c=p>=1||noise[i]<p?B[i]:A[i];if(c)block(i%W,i/W|0,c)}}
-  else{
+  if(p>=1)return show(B);
+  {
     const b=sets[cur],a=A&&sets[from],amp=W*.07;
     for(let i=0;i<N;i++){
       const u=Math.min(1,Math.max(0,(p-P[i*3]*.3-i/N*.2)/.5));if(!a&&!u)continue;
@@ -143,13 +202,15 @@ function draw(p){
   }
   g.putImageData(img,0,0);
 }
-const span=()=>flies(cur)?FLY:AGE;
 function tick(n){
   const dt=Math.min(50,n-last);last=n;
   if(!paused&&seen&&!document.hidden){
     t+=dt;
-    if(mode==='move'){draw(Math.min(1,t/span()));if(t>=span()){mode='hold';t=0}}
-    else if(t>=HOLD[cur]){from=cur;cur=(cur+1)%grids.length;mode='move';t=0}
+    if(mode==='move'){draw(Math.min(1,t/FLY));if(t>=FLY){mode='hold';t=0}}
+    else{
+      if(cur===2)show(world(t));
+      if(t>=HOLD[cur]+(cur===2?LIVE:0)){from=cur===2?3:cur;cur=(cur+1)%3;mode='move';t=0}
+    }
   }
   requestAnimationFrame(tick);
 }
@@ -161,21 +222,22 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
     hero.classList.add('wait');
     ch=[...word.textContent].map(c=>{const s=document.createElement('span');s.textContent=c;s.style.opacity=0;return s});word.replaceChildren(...ch);
   }
-  const imgs=await Promise.all(SCENES.map(async u=>{const i=new Image();i.src=u;await i.decode();return i}));
+  const read=u=>{const i=new Image();i.src=u;return i.decode().then(()=>load(i))};
+  grids=await Promise.all(SCENES.map(read));earth=await read(EARTH);things=await Promise.all(THINGS.map(async a=>[...a.slice(0,3),await read(a[3])]));
   await Promise.race([document.fonts.ready,wait(1500)]);
-  grids=imgs.map(load);prepare();size();
+  prepare();size();
   if(typed){
     at(0);await wait(650);
     for(let i=0;i<ch.length;i++){ch[i].style.opacity=1;at(i+1);await wait([130,90,150,110,170,100,120][i])}
     await wait(200);hero.classList.remove('wait');
   }
-  if(still){cur=1;draw(1);ctl.textContent='Next picture';ctl.onclick=()=>{cur=(cur+1)%grids.length;draw(1)}}
+  if(still){cur=1;draw(1);ctl.textContent='Next picture';const next=[1,3,,0];ctl.onclick=()=>{cur=next[cur];draw(1)}}
   else{
     src=spot();mode='move';last=performance.now();requestAnimationFrame(tick);
     ctl.onclick=()=>{paused=!paused;ctl.textContent=paused?'Play':'Pause'};
     new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(art);
   }
-addEventListener('resize',()=>{const n=size();if(from<0)src=spot();if(n)draw(mode==='move'?t/span():1)});
+addEventListener('resize',()=>{const n=size();if(from<0)src=spot();if(n&&mode==='hold'&&cur===2)show(world(t));else if(n)draw(mode==='move'?t/FLY:1)});
 })();
 }
 </script>
