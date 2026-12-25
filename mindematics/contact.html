@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Share your idea | Mindematics</title>
+<meta name="description" content="Tell Mindematics what you want to build.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+<a class="logo" href="index.html"><svg viewBox="0 0 76 58" aria-hidden="true"><path fill="currentColor" d="M0 10C23 12 37 28 37 58H0zM76 10C53 12 39 28 39 58H76z"/><circle cx="38" cy="10.500" r="10" fill="currentColor"/></svg>Mindematics</a>
+<button id="menu" aria-expanded="false" aria-controls="nav">Menu</button>
+<nav id="nav" aria-label="Main"><a href="ventures.html">Ventures</a><a href="originals.html">Originals</a><a href="about.html">About</a><a class="btn" href="contact.html" aria-current=page>Share your idea</a></nav>
+</div></header>
+<main id="main">
+<section class="intro wrap split"><div><h1 style="font-size:clamp(44px,5vw,92px)">Tell us the thought.</h1><p class="lead">It does not need to be finished. A few plain sentences are enough to begin.</p></div>
+<form id="note" class="form"><div class="two"><label>Your name<input name="name" autocomplete="name" required></label><label>Email<input name="email" type="email" autocomplete="email" required></label></div>
+<label>Where are you now?<select name="stage"><option value="idea">I have an idea</option><option value="build">I need to build it</option><option value="customers">I need customers</option><option value="grow">I need to grow</option></select></label>
+<label>What do you want to build?<textarea name="idea" required></textarea></label>
+<label>Where are you stuck? <small>Optional</small><textarea name="stuck"></textarea></label>
+<button class="btn" id="send">Copy my note</button><p id="how" hidden>Our contact address is coming soon. For now you can copy your note and keep it.</p><p id="said" role="status"></p></form></section>
+</main>
+<footer><div class="wrap">
+<div><a class="logo" href="index.html">Mindematics</a><p>Turning ideas into businesses, and knowledge into stories that inspire action.</p></div>
+<ul><li><a href="ventures.html">Ventures</a></li><li><a href="originals.html">Originals</a></li><li><a href="about.html">About</a></li></ul>
+<ul><li><a href="contact.html">Contact</a></li></ul>
+</div><img src="img/land.webp" alt="" width="845" height="258" loading="lazy"></footer>
+<script src="site.js"></script>
+</body>
+</html>

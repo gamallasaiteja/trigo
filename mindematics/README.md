@@ -2,7 +2,9 @@
 
 Static site, no build step. Upload this folder to any static host.
 
-- `index.html`: the whole site: opening scene, Ventures, Originals and About. Set `EMAIL` in the script to show the contact button.
-- `scenes.js`: the pixel art, embedded as images: `SCENES` (head, exchange, mind), `EARTH` (land map) and `THINGS` (what each thought becomes, in order). Coastlines are simplified from Natural Earth (public domain).
-- Timings are constants in `index.html`: `HOLD` (how long pictures stay), `FLY` (change between pictures), `GAP` (between thoughts), `TURN` (Earth's turning speed).
-- Colours and fonts are the variables at the top of the styles.
+- Pages: `index.html`, `ventures.html`, `originals.html`, `about.html`, `contact.html`. The header and footer are repeated in each, so change them in all five.
+- `site.css`: all styling. Colours and fonts are the variables at the top.
+- `site.js`: menu, stage tabs, scenes strip and contact form. Set `EMAIL` at the top so the form opens an email instead of copying the note.
+- `hero.js`: the home page scene (thoughts, Earth, paper plane). Coastlines are simplified from Natural Earth (public domain).
+- `img/`: engravings, and stills made with the film's scene code (`world-*.webp`).
+- `scenes.js`: the earlier pixel art. No page uses it.
