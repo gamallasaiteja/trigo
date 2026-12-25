@@ -4,43 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mindematics</title>
-<meta name="claude:search" content="Homepage for Mindematics, a venture company. Engraved hands trade wheat for a clay pot in front of an orange sun, under the line It began with a thought. Sections cover ventures for entrepreneurs, original stories and about. Company website, landing page, startup studio.">
+<meta name="claude:search" content="Animated homepage for Mindematics, a venture company. Coloured pixels form a head with a light bulb, then hands trading wheat for a clay pot, then a small world of businesses. Sections cover ventures for entrepreneurs, originals and about. Pixel animation, company website, startup studio.">
 <meta name="description" content="Mindematics turns ideas into businesses and knowledge into stories that inspire action.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&display=swap">
 <style>
-:root{color-scheme:light;--page:#fbf5ea;--ink:#021e35;--sun:#fd6318;--line:#021e3533;
+:root{color-scheme:light;--page:#fbf5ea;--ink:#021e35;--sand:#d8c7a6;--line:#021e3533;
 --u:max(.62px,min(100vw,160svh)/1586);--side:max(20px,3.4vw);
 --serif:"Newsreader",Georgia,serif;--sans:"Figtree",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--page);color:var(--ink);font:400 19px/1.5 var(--sans);overflow-x:clip}
 h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
-a{color:inherit}a:focus-visible{outline:3px solid var(--sun);outline-offset:4px}
+a{color:inherit}a:focus-visible{outline:3px solid #456a8a;outline-offset:4px}
 .hero{position:relative;height:calc(992*var(--u));min-height:min(100svh,62.6vw);overflow:clip}
 header{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:8px 24px;margin:0 var(--side);padding:calc(20*var(--u)) 0;border-bottom:1.5px solid var(--ink)}
 .logo{display:flex;align-items:center;gap:calc(18*var(--u));font:600 calc(49*var(--u))/1.3 var(--serif);letter-spacing:-.015em;text-decoration:none}
 .logo svg{width:calc(76*var(--u));height:auto;flex:none}
 nav{display:flex;gap:calc(58*var(--u))}
 nav a{font-size:max(16px,calc(27*var(--u)));font-weight:500;text-decoration:none;padding:9px 0}
-nav a:hover{text-decoration:underline;text-decoration-color:var(--sun);text-decoration-thickness:3px;text-underline-offset:6px}
+nav a:hover{text-decoration:underline;text-decoration-color:var(--ink);text-decoration-thickness:3px;text-underline-offset:6px}
 .say{position:relative;z-index:2;margin-left:var(--side);width:calc(665*var(--u));padding-top:calc(93*var(--u))}
 h1{font:500 calc(119*var(--u))/1.01 var(--serif);letter-spacing:-.035em;white-space:nowrap}
-h1 em{letter-spacing:-.03em}#dot{display:inline-block;color:var(--sun);font-style:normal}
+h1 em{letter-spacing:-.03em}#dot{display:inline-block;color:var(--ink);font-style:normal}
 .ask{margin-top:calc(34*var(--u));font:italic 400 calc(50*var(--u))/1.08 var(--serif);letter-spacing:-.015em}
 .say p:not(.ask){margin-top:calc(20*var(--u));font-size:max(16px,calc(28.5*var(--u)));line-height:1.36}
 .say .ask+p{margin-top:calc(38*var(--u))}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:calc(15*var(--u)) calc(36*var(--u));margin-top:calc(46*var(--u));border-radius:7px;background:var(--ink);color:var(--page);font-weight:500;font-size:max(17px,calc(29*var(--u)));text-decoration:none}
 .btn:hover{background:#0d3a5e}
 .art{position:absolute;right:0;bottom:0;width:calc(1586*var(--u));aspect-ratio:1586/992;pointer-events:none}
-.art>*{position:absolute;display:block}
-#sun{left:50%;top:22.53%;width:37.33%;aspect-ratio:1;border-radius:50%;background:var(--sun)}
-.play .art>*{transition:transform 1.5s cubic-bezier(.2,.75,.25,1),opacity .7s}
-.wait #sun{transform:translateY(75%) scale(.75);opacity:0}
-.wait #land{opacity:0}
-.wait #wheat{transform:translate(30%,-14%);opacity:0}.wait #pot{transform:translate(-22%,26%);opacity:0}
-.play #wheat,.play #pot{transition-delay:.55s!important}
+#pix{position:absolute;right:0;bottom:0;display:block}
+.ctl{position:absolute;z-index:3;right:var(--side);bottom:max(14px,calc(24*var(--u)));min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:7px;background:var(--page);color:var(--ink);font:500 16px var(--sans);cursor:pointer}.ctl:hover{background:var(--ink);color:var(--page)}.ctl:focus-visible{outline:3px solid #456a8a;outline-offset:3px}
 .later{transition:opacity .8s}.wait .later{opacity:0}
 section{padding:clamp(64px,8vw,128px) var(--side)}
 h2{font:500 clamp(38px,5vw,76px)/1.02 var(--serif);letter-spacing:-.025em;text-wrap:balance}
@@ -49,7 +44,7 @@ h2{font:500 clamp(38px,5vw,76px)/1.02 var(--serif);letter-spacing:-.025em;text-w
 #ventures li{padding:24px 0;border-bottom:1.5px solid var(--line)}#ventures li:first-child{padding-top:6px}#ventures li:last-child{border:0}
 h3{font:italic 500 clamp(27px,2.5vw,36px)/1.15 var(--serif);letter-spacing:-.01em}
 li p{margin-top:7px;max-width:36em}
-#originals{background:var(--sun)}#originals p{margin-top:24px;max-width:31em;font-size:clamp(19px,1.6vw,23px);font-weight:500}
+#originals{background:var(--ink);color:var(--page)}#originals p{margin-top:24px;max-width:31em;font-size:clamp(19px,1.6vw,23px);font-weight:500}
 #originals h2{max-width:14em}
 #about p{font:400 clamp(27px,3.3vw,48px)/1.22 var(--serif);letter-spacing:-.015em;max-width:25em;margin-top:26px;text-wrap:pretty}
 #contact .btn{font-size:18px;padding:12px 26px;margin-top:36px}
@@ -70,7 +65,7 @@ h1{font-size:min(15.4vw,104px)}.ask{font-size:min(7vw,44px);margin-top:20px}
 <body>
 <div class="hero" id="hero">
 <header>
-<a class="logo" href="#hero"><svg viewBox="0 0 76 58" aria-hidden="true"><path fill="#021e35" d="M0 10C23 12 37 28 37 58H0zM76 10C53 12 39 28 39 58H76z"/><circle cx="38" cy="10.500" r="10" fill="#fd6318"/></svg>Mindematics</a>
+<a class="logo" href="#hero"><svg viewBox="0 0 76 58" aria-hidden="true"><path fill="#021e35" d="M0 10C23 12 37 28 37 58H0zM76 10C53 12 39 28 39 58H76z"/><circle cx="38" cy="10.500" r="10" fill="#021e35"/></svg>Mindematics</a>
 <nav aria-label="Main"><a href="#ventures">Ventures</a><a href="#originals">Originals</a><a href="#about">About</a></nav>
 </header>
 <main class="say">
@@ -80,12 +75,8 @@ h1{font-size:min(15.4vw,104px)}.ask{font-size:min(7vw,44px);margin-top:20px}
 <p class="later">Business shaped who we are. For as long as we need one another, it will shape who we become.</p>
 <a class="btn later" href="#ventures">Explore Mindematics</a>
 </main>
-<div class="art" role="img" aria-label="Engraving of two hands meeting in front of an orange sun: one offers wheat, the other a clay pot, above ploughed fields">
-<div id="sun"></div>
-<img id="land" src="art/land.webp" alt="" style="left:46.721%;top:73.992%;width:53.279%">
-<img id="pot" src="art/pot.webp" alt="" style="left:17.339%;top:55.746%;width:55.990%">
-<img id="wheat" src="art/wheat.webp" alt="" style="left:48.991%;top:11.895%;width:51.009%">
-</div>
+<div class="art" id="art" role="img" aria-label="Pixels form three pictures in turn: a head with a lit bulb inside it, two hands trading wheat for a clay pot in front of a pale sun, and a small world of businesses growing out of the head"><canvas id="pix"></canvas></div>
+<button class="ctl" id="ctl">Pause</button>
 </div>
 <section id="ventures">
 <div><h2>We help entrepreneurs turn ideas into businesses.</h2><p>With strategy, technology and the practical work around them. Start wherever you are.</p></div>
@@ -98,28 +89,98 @@ h1{font-size:min(15.4vw,104px)}.ask{font-size:min(7vw,44px);margin-top:20px}
 </section>
 <section id="originals"><h2>Knowledge, told as stories that inspire action.</h2><p>Our first series is about understanding business and rethinking governance: how we came to trade, organise and depend on one another.</p></section>
 <section id="about"><h2>About</h2><p>Mindematics turns ideas into businesses and knowledge into stories. We build ventures of our own, and we help other entrepreneurs build theirs.</p><div id="contact"></div></section>
+<script src="scenes.js"></script>
 <script>
 {
 // EDIT HERE: add the public email address and a contact button appears under About.
 const EMAIL='';
 if(EMAIL){const a=document.createElement('a');a.className='btn';a.href='mailto:'+EMAIL;a.textContent='Start a conversation: '+EMAIL;document.getElementById('contact').append(a)}
 
-// "thought" types itself behind the orange dot; the dot lands as the full stop, then the sun rises and the hands meet.
-const hero=document.getElementById('hero'),word=document.getElementById('word'),dot=document.getElementById('dot');
-if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!location.hash){
-  hero.classList.add('wait');
-  const ch=[...word.textContent].map(c=>{const s=document.createElement('span');s.textContent=c;s.style.opacity=0;return s});
-  word.replaceChildren(...ch);
-  const at=n=>{dot.style.transform=n<ch.length?`translateX(${ch[n].getBoundingClientRect().left-word.getBoundingClientRect().right}px)`:''};
-  const go=async()=>{
-    await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);
-    at(0);await new Promise(r=>setTimeout(r,650));
-    for(let i=0;i<ch.length;i++){ch[i].style.opacity=1;at(i+1);await new Promise(r=>setTimeout(r,[130,90,150,110,170,100,120][i]))}
-    await new Promise(r=>setTimeout(r,200));
-    hero.classList.add('play');void hero.offsetWidth;hero.classList.remove('wait');
-  };
-  go();
+// PIXELS. The full stop bursts into pixels that form SCENES[0], then break apart and re-form as each next picture.
+const $=i=>document.getElementById(i),hero=$('hero'),word=$('word'),dot=$('dot'),art=$('art'),cv=$('pix'),g=cv.getContext('2d'),ctl=$('ctl');
+const HOLD=4200,FLY=2100,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let imgs,cell,cols,rows,img,buf,sets,N=0,P,cur=0,from=-1,t=0,last=0,mode='idle',paused=false,seen=true,dpr=1,wide=0;
+const rand=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)},ease=x=>x<.5?4*x*x*x:1-(2-2*x)**3/2;
+
+// read one picture as a grid of coloured cells, ordered loosely left to right so that neighbours travel together
+function read(im){
+  const c=document.createElement('canvas');c.width=cols;c.height=rows;const x=c.getContext('2d',{willReadFrequently:true});
+  x.imageSmoothingQuality='high';x.drawImage(im,0,0,cols,rows);
+  const d=x.getImageData(0,0,cols,rows).data,o=[];
+  for(let i=0;i<cols*rows;i++){
+    const a=d[i*4+3]/255;if(a<.1)continue;
+    let r=d[i*4]*a+251*(1-a),v=d[i*4+1]*a+245*(1-a),b=d[i*4+2]*a+234*(1-a);
+    if(r+v+b>655&&a<.9)continue;
+    o.push([i%cols,i/cols|0,r,v,b,i%cols+rand(i)*cols*.22]);
+  }
+  return o.sort((p,q)=>p[5]-q[5]);
 }
+function size(){
+  dpr=Math.min(devicePixelRatio||1,2);const w=art.clientWidth;if(!w)return;
+  cell=Math.max(3,Math.round(w*dpr/250));cols=Math.floor(w*dpr/cell);rows=Math.floor(cols*992/1586);
+  cv.width=cols*cell;cv.height=rows*cell;cv.style.width=cv.width/dpr+'px';cv.style.height=cv.height/dpr+'px';
+  img=g.createImageData(cv.width,cv.height);buf=new Uint32Array(img.data.buffer);
+  const raw=imgs.map(read);N=Math.max(...raw.map(r=>r.length));
+  sets=raw.map(r=>{const s={x:new Float32Array(N),y:new Float32Array(N),c:new Uint8Array(N*3)};
+    for(let i=0;i<N;i++){const q=r[Math.floor(i*r.length/N)];s.x[i]=q[0]*cell;s.y[i]=q[1]*cell;s.c[i*3]=q[2];s.c[i*3+1]=q[3];s.c[i*3+2]=q[4]}return s});
+  P=new Float32Array(N*3);for(let i=0;i<N;i++){P[i*3]=rand(i+.5);P[i*3+1]=rand(i+7.7)*2-1;P[i*3+2]=rand(i+3.1)*2-1}
+}
+// where the full stop sits, in canvas pixels: the first burst starts here
+function spot(){const d=dot.getBoundingClientRect(),c=cv.getBoundingClientRect();return [(d.left+d.width/2-c.left)*dpr,(d.bottom-d.height*.24-c.top)*dpr]}
+let src=[0,0];
+function draw(k){
+  buf.fill(0);const W=cv.width,H=cv.height,B=sets[cur],A=from<0?null:sets[from],s=cell-Math.max(1,Math.round(cell*.14)),amp=cols*cell*.07;
+  for(let i=0;i<N;i++){
+    let x=B.x[i],y=B.y[i],r=B.c[i*3],v=B.c[i*3+1],b=B.c[i*3+2];
+    if(k<1){
+      const w=P[i*3],u=Math.min(1,Math.max(0,(k-w*.3-(i/N)*.2)/.5));
+      if(!A&&u===0)continue;
+      if(u<1){
+        const e=ease(u),m=Math.sin(e*Math.PI)*amp,ax=A?A.x[i]:src[0],ay=A?A.y[i]:src[1];
+        x=ax+(x-ax)*e+P[i*3+1]*m;y=ay+(y-ay)*e+P[i*3+2]*m-m*.5;
+        const R=A?A.c[i*3]:2,V=A?A.c[i*3+1]:30,Z=A?A.c[i*3+2]:53;r=R+(r-R)*e;v=V+(v-V)*e;b=Z+(b-Z)*e;
+        x=Math.round(x/s)*s;y=Math.round(y/s)*s;
+      }
+    }
+    if(x<0||y<0||x+s>W||y+s>H)continue;
+    const c=(255<<24|b<<16|v<<8|r)>>>0;let o=y*W+x;
+    for(let q=0;q<s;q++,o+=W)buf.fill(c,o,o+s);
+  }
+  g.putImageData(img,0,0);
+}
+function tick(n){
+  const dt=Math.min(50,n-last);last=n;
+  if(!paused&&seen&&!document.hidden&&mode!=='idle'){
+    t+=dt;
+    if(mode==='fly'){draw(Math.min(1,t/FLY));if(t>=FLY){mode='hold';t=0}}
+    else if(t>=HOLD){from=cur;cur=(cur+1)%sets.length;mode='fly';t=0}
+  }
+  requestAnimationFrame(tick);
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+  const typed=!still&&!location.hash;let ch=[];
+  const at=n=>{dot.style.transform=n<ch.length?`translateX(${ch[n].getBoundingClientRect().left-word.getBoundingClientRect().right}px)`:''};
+  if(typed){
+    hero.classList.add('wait');
+    ch=[...word.textContent].map(c=>{const s=document.createElement('span');s.textContent=c;s.style.opacity=0;return s});word.replaceChildren(...ch);
+  }
+  imgs=await Promise.all(SCENES.map(async u=>{const i=new Image();i.src=u;await i.decode();return i}));
+  await Promise.race([document.fonts.ready,wait(1500)]);
+  size();wide=innerWidth;
+  if(typed){
+    at(0);await wait(650);
+    for(let i=0;i<ch.length;i++){ch[i].style.opacity=1;at(i+1);await wait([130,90,150,110,170,100,120][i])}
+    await wait(200);hero.classList.remove('wait');
+  }
+  if(still){cur=1;draw(1);ctl.textContent='Next picture';ctl.onclick=()=>{cur=(cur+1)%sets.length;draw(1)}}
+  else{
+    src=spot();mode='fly';last=performance.now();requestAnimationFrame(tick);
+    ctl.onclick=()=>{paused=!paused;ctl.textContent=paused?'Play':'Pause'};
+    new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(art);
+  }
+  addEventListener('resize',()=>{if(innerWidth===wide&&art.clientWidth===Math.round(cv.clientWidth))return;wide=innerWidth;size();if(from<0)src=spot();draw(mode==='fly'?t/FLY:1)});
+})();
 }
 </script>
 </body>
