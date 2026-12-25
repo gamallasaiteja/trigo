@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mindematics</title>
-<meta name="claude:search" content="Animated homepage for Mindematics, a venture company. Coloured pixels form a head with a light bulb, then hands trading wheat for a clay pot, then a small world of businesses. Sections cover ventures for entrepreneurs, originals and about. Pixel animation, company website, startup studio.">
+<meta name="claude:search" content="Animated homepage for Mindematics, a venture company, in the pixel art style of its video series. A head with a light bulb becomes hands trading wheat for a clay pot, then a small globe that grows from forest to future city. Sections cover ventures for entrepreneurs, originals and about. Company website, startup studio.">
 <meta name="description" content="Mindematics turns ideas into businesses and knowledge into stories that inspire action.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,7 +34,7 @@ h1 em{letter-spacing:-.03em}#dot{display:inline-block;color:var(--ink);font-styl
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:calc(15*var(--u)) calc(36*var(--u));margin-top:calc(46*var(--u));border-radius:7px;background:var(--ink);color:var(--page);font-weight:500;font-size:max(17px,calc(29*var(--u)));text-decoration:none}
 .btn:hover{background:#0d3a5e}
 .art{position:absolute;right:0;bottom:0;width:calc(1586*var(--u));aspect-ratio:1586/992;pointer-events:none}
-#pix{position:absolute;right:0;bottom:0;display:block}
+#pix{position:absolute;inset:0;display:block;width:100%;height:100%;image-rendering:pixelated}
 .ctl{position:absolute;z-index:3;right:var(--side);bottom:max(14px,calc(24*var(--u)));min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:7px;background:var(--page);color:var(--ink);font:500 16px var(--sans);cursor:pointer}.ctl:hover{background:var(--ink);color:var(--page)}.ctl:focus-visible{outline:3px solid #456a8a;outline-offset:3px}
 .later{transition:opacity .8s}.wait .later{opacity:0}
 section{padding:clamp(64px,8vw,128px) var(--side)}
@@ -75,7 +75,7 @@ h1{font-size:min(15.4vw,104px)}.ask{font-size:min(7vw,44px);margin-top:20px}
 <p class="later">Business shaped who we are. For as long as we need one another, it will shape who we become.</p>
 <a class="btn later" href="#ventures">Explore Mindematics</a>
 </main>
-<div class="art" id="art" role="img" aria-label="Pixels form three pictures in turn: a head with a lit bulb inside it, two hands trading wheat for a clay pot in front of a pale sun, and a small world of businesses growing out of the head"><canvas id="pix"></canvas></div>
+<div class="art" id="art" role="img" aria-label="Pixel art that changes in turn: a head with a lit bulb inside it; two hands trading wheat for a clay pot; and a small globe above the head that grows from forest to farms, to an old town, to a city at night and a green future city"><canvas id="pix"></canvas></div>
 <button class="ctl" id="ctl">Pause</button>
 </div>
 <section id="ventures">
@@ -96,64 +96,60 @@ h1{font-size:min(15.4vw,104px)}.ask{font-size:min(7vw,44px);margin-top:20px}
 const EMAIL='';
 if(EMAIL){const a=document.createElement('a');a.className='btn';a.href='mailto:'+EMAIL;a.textContent='Start a conversation: '+EMAIL;document.getElementById('contact').append(a)}
 
-// PIXELS. The full stop bursts into pixels that form SCENES[0], then break apart and re-form as each next picture.
+// PIXELS. The full stop bursts into pixels that form the head, then the exchange, then the world, which ages in place.
 const $=i=>document.getElementById(i),hero=$('hero'),word=$('word'),dot=$('dot'),art=$('art'),cv=$('pix'),g=cv.getContext('2d'),ctl=$('ctl');
-const HOLD=4200,FLY=2100,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let imgs,cell,cols,rows,img,buf,sets,N=0,P,cur=0,from=-1,t=0,last=0,mode='idle',paused=false,seen=true,dpr=1,wide=0;
+const W=480,H=300,FLY=2100,AGE=700,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// how long each picture stays, in milliseconds
+const HOLD=[4000,4500,1300,1500,1500,1900,3800],flies=i=>i<3;
+let grids,sets=[],N=0,k=0,img,buf,cur=0,from=-1,t=0,last=0,mode='idle',paused=false,seen=true;
 const rand=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)},ease=x=>x<.5?4*x*x*x:1-(2-2*x)**3/2;
+const noise=Float32Array.from({length:W*H},(_,i)=>rand(i+.3));
 
-// read one picture as a grid of coloured cells, ordered loosely left to right so that neighbours travel together
-function read(im){
-  const c=document.createElement('canvas');c.width=cols;c.height=rows;const x=c.getContext('2d',{willReadFrequently:true});
-  x.imageSmoothingQuality='high';x.drawImage(im,0,0,cols,rows);
-  const d=x.getImageData(0,0,cols,rows).data,o=[];
-  for(let i=0;i<cols*rows;i++){
-    const a=d[i*4+3]/255;if(a<.1)continue;
-    let r=d[i*4]*a+251*(1-a),v=d[i*4+1]*a+245*(1-a),b=d[i*4+2]*a+234*(1-a);
-    if(r+v+b>655&&a<.9)continue;
-    o.push([i%cols,i/cols|0,r,v,b,i%cols+rand(i)*cols*.22]);
-  }
-  return o.sort((p,q)=>p[5]-q[5]);
+function load(im){
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+  const d=new Uint32Array(x.getImageData(0,0,W,H).data.buffer);for(let i=0;i<d.length;i++)if(d[i]>>>24<128)d[i]=0;return d;
 }
-function size(){
-  dpr=Math.min(devicePixelRatio||1,2);const w=art.clientWidth;if(!w)return;
-  cell=Math.max(3,Math.round(w*dpr/250));cols=Math.floor(w*dpr/cell);rows=Math.floor(cols*992/1586);
-  cv.width=cols*cell;cv.height=rows*cell;cv.style.width=cv.width/dpr+'px';cv.style.height=cv.height/dpr+'px';
-  img=g.createImageData(cv.width,cv.height);buf=new Uint32Array(img.data.buffer);
-  const raw=imgs.map(read);N=Math.max(...raw.map(r=>r.length));
-  sets=raw.map(r=>{const s={x:new Float32Array(N),y:new Float32Array(N),c:new Uint8Array(N*3)};
-    for(let i=0;i<N;i++){const q=r[Math.floor(i*r.length/N)];s.x[i]=q[0]*cell;s.y[i]=q[1]*cell;s.c[i*3]=q[2];s.c[i*3+1]=q[3];s.c[i*3+2]=q[4]}return s});
+// the coloured cells of a picture, ordered loosely left to right so that neighbours travel together
+function cells(d){const o=[];for(let i=0;i<d.length;i++)if(d[i])o.push([i%W+rand(i)*W*.22,i]);return Uint32Array.from(o.sort((a,b)=>a[0]-b[0]),e=>e[1])}
+let P;
+function prepare(){
+  for(const i of [0,1,2,6])sets[i]=cells(grids[i]);
+  N=Math.max(...sets.filter(Boolean).map(s=>s.length));
   P=new Float32Array(N*3);for(let i=0;i<N;i++){P[i*3]=rand(i+.5);P[i*3+1]=rand(i+7.7)*2-1;P[i*3+2]=rand(i+3.1)*2-1}
 }
-// where the full stop sits, in canvas pixels: the first burst starts here
-function spot(){const d=dot.getBoundingClientRect(),c=cv.getBoundingClientRect();return [(d.left+d.width/2-c.left)*dpr,(d.bottom-d.height*.24-c.top)*dpr]}
+function size(){
+  const n=Math.max(2,Math.min(8,Math.ceil(art.clientWidth*Math.min(devicePixelRatio||1,2)/W-.05)));if(n===k)return false;
+  k=n;cv.width=W*k;cv.height=H*k;img=g.createImageData(W*k,H*k);buf=new Uint32Array(img.data.buffer);return true;
+}
+function block(x,y,c){let o=y*k*W*k+x*k;for(let q=0;q<k;q++,o+=W*k)for(let z=0;z<k;z++)buf[o+z]=c}
+// where the full stop sits, in picture cells: the first burst starts here
+function spot(){const d=dot.getBoundingClientRect(),c=cv.getBoundingClientRect(),z=W/c.width;return [(d.left+d.width/2-c.left)*z,(d.bottom-d.height*.24-c.top)*z]}
 let src=[0,0];
-function draw(k){
-  buf.fill(0);const W=cv.width,H=cv.height,B=sets[cur],A=from<0?null:sets[from],s=cell-Math.max(1,Math.round(cell*.14)),amp=cols*cell*.07;
-  for(let i=0;i<N;i++){
-    let x=B.x[i],y=B.y[i],r=B.c[i*3],v=B.c[i*3+1],b=B.c[i*3+2];
-    if(k<1){
-      const w=P[i*3],u=Math.min(1,Math.max(0,(k-w*.3-(i/N)*.2)/.5));
-      if(!A&&u===0)continue;
+function draw(p){
+  buf.fill(0);const B=grids[cur],A=from<0?null:grids[from];
+  if(p>=1||!flies(cur)){for(let i=0;i<W*H;i++){const c=p>=1||noise[i]<p?B[i]:A[i];if(c)block(i%W,i/W|0,c)}}
+  else{
+    const b=sets[cur],a=A&&sets[from],amp=W*.07;
+    for(let i=0;i<N;i++){
+      const u=Math.min(1,Math.max(0,(p-P[i*3]*.3-i/N*.2)/.5));if(!a&&!u)continue;
+      const to=b[i*b.length/N|0];let x=to%W,y=to/W|0,c=B[to];
       if(u<1){
-        const e=ease(u),m=Math.sin(e*Math.PI)*amp,ax=A?A.x[i]:src[0],ay=A?A.y[i]:src[1];
-        x=ax+(x-ax)*e+P[i*3+1]*m;y=ay+(y-ay)*e+P[i*3+2]*m-m*.5;
-        const R=A?A.c[i*3]:2,V=A?A.c[i*3+1]:30,Z=A?A.c[i*3+2]:53;r=R+(r-R)*e;v=V+(v-V)*e;b=Z+(b-Z)*e;
-        x=Math.round(x/s)*s;y=Math.round(y/s)*s;
+        const e=ease(u),m=Math.sin(e*Math.PI)*amp,f=a?a[i*a.length/N|0]:0,ax=a?f%W:src[0],ay=a?f/W|0:src[1];
+        x=Math.round(ax+(x-ax)*e+P[i*3+1]*m);y=Math.round(ay+(y-ay)*e+P[i*3+2]*m-m*.5);
+        if(e<P[i*3])c=a?A[f]:0xff351e02;
       }
+      if(x>=0&&y>=0&&x<W&&y<H)block(x,y,c);
     }
-    if(x<0||y<0||x+s>W||y+s>H)continue;
-    const c=(255<<24|b<<16|v<<8|r)>>>0;let o=y*W+x;
-    for(let q=0;q<s;q++,o+=W)buf.fill(c,o,o+s);
   }
   g.putImageData(img,0,0);
 }
+const span=()=>flies(cur)?FLY:AGE;
 function tick(n){
   const dt=Math.min(50,n-last);last=n;
-  if(!paused&&seen&&!document.hidden&&mode!=='idle'){
+  if(!paused&&seen&&!document.hidden){
     t+=dt;
-    if(mode==='fly'){draw(Math.min(1,t/FLY));if(t>=FLY){mode='hold';t=0}}
-    else if(t>=HOLD){from=cur;cur=(cur+1)%sets.length;mode='fly';t=0}
+    if(mode==='move'){draw(Math.min(1,t/span()));if(t>=span()){mode='hold';t=0}}
+    else if(t>=HOLD[cur]){from=cur;cur=(cur+1)%grids.length;mode='move';t=0}
   }
   requestAnimationFrame(tick);
 }
@@ -165,21 +161,21 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
     hero.classList.add('wait');
     ch=[...word.textContent].map(c=>{const s=document.createElement('span');s.textContent=c;s.style.opacity=0;return s});word.replaceChildren(...ch);
   }
-  imgs=await Promise.all(SCENES.map(async u=>{const i=new Image();i.src=u;await i.decode();return i}));
+  const imgs=await Promise.all(SCENES.map(async u=>{const i=new Image();i.src=u;await i.decode();return i}));
   await Promise.race([document.fonts.ready,wait(1500)]);
-  size();wide=innerWidth;
+  grids=imgs.map(load);prepare();size();
   if(typed){
     at(0);await wait(650);
     for(let i=0;i<ch.length;i++){ch[i].style.opacity=1;at(i+1);await wait([130,90,150,110,170,100,120][i])}
     await wait(200);hero.classList.remove('wait');
   }
-  if(still){cur=1;draw(1);ctl.textContent='Next picture';ctl.onclick=()=>{cur=(cur+1)%sets.length;draw(1)}}
+  if(still){cur=1;draw(1);ctl.textContent='Next picture';ctl.onclick=()=>{cur=(cur+1)%grids.length;draw(1)}}
   else{
-    src=spot();mode='fly';last=performance.now();requestAnimationFrame(tick);
+    src=spot();mode='move';last=performance.now();requestAnimationFrame(tick);
     ctl.onclick=()=>{paused=!paused;ctl.textContent=paused?'Play':'Pause'};
     new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(art);
   }
-  addEventListener('resize',()=>{if(innerWidth===wide&&art.clientWidth===Math.round(cv.clientWidth))return;wide=innerWidth;size();if(from<0)src=spot();draw(mode==='fly'?t/FLY:1)});
+addEventListener('resize',()=>{const n=size();if(from<0)src=spot();if(n)draw(mode==='move'?t/span():1)});
 })();
 }
 </script>
