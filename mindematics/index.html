@@ -17,7 +17,7 @@ main{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minma
 .say{align-self:center;position:relative;z-index:1}
 h1,p{margin:0}
 h1{font-size:clamp(48px,6vw,107px);line-height:.95;letter-spacing:.015em;font-weight:700;text-transform:uppercase}
-p{font-size:clamp(27px,2.7vw,46px);line-height:1.25;font-family:"Young Serif",Georgia,serif;font-weight:400;color:#e33d29;max-width:17em;margin-top:.8em;text-wrap:balance}
+p{font-size:clamp(27px,2.7vw,46px);line-height:1.25;font-family:"Young Serif",Georgia,serif;font-weight:400;color:var(--blue);max-width:17em;margin-top:.8em;text-wrap:balance}
 #what{opacity:0}
 #tag.in~#what{opacity:1;transition:opacity .7s .7s}
 #what a{display:inline-flex;align-items:center;min-height:50px;padding:0 26px;margin-top:20px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
@@ -25,7 +25,7 @@ p{font-size:clamp(27px,2.7vw,46px);line-height:1.25;font-family:"Young Serif",Ge
 .full{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .left{visibility:hidden}
 #tag{opacity:0;transform:translateY(10px)}#tag.in{opacity:1;transform:none;transition:opacity .7s .25s,transform .7s .25s}
-.caret{position:relative}.caret::after{content:"";position:absolute;left:.07em;top:.34em;width:.07em;height:.76em;background:var(--red)}
+.caret{position:relative}.caret::after{content:"";position:absolute;left:.07em;top:.34em;width:.07em;height:.76em;background:var(--blue)}
 .done::after{animation:caret 1s steps(1) 8 forwards}@keyframes caret{50%,100%{opacity:0}}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
 button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
