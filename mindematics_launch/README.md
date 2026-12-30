@@ -12,5 +12,6 @@ Order: the thought, the wheat and pot exchange, the world growing (trade, civili
 - The logo at the end comes from `../mindematics_logo/animation.html#originals` (`LOGO` in `render.js`).
 - Pictures are pixels, words are drawn smooth on top. `node render.js` also makes a 4K copy in `build/` for YouTube.
 - `mind.js`: turns the logo into pixels, so the mind, bulb and world are the same in every scene as in the logo.
+- `episode_intro.js` and `episode_intro.py`: the 3 second intro for every episode, `out/episode_intro*.mp4`. It replaces `../mindematics_intro` (older mind, cream page).
 - `banner.js` makes `out/youtube_banner.png`.
 - To rebuild (leave out `novoice` only for private copies with the voice): `python3 world.py && node mind.js && python3 sound.py novoice && node render.js && node render.js tall` (Playwright, ffmpeg). For stills: `node render.js 1.9,24 stills.png`.
