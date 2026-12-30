@@ -1,7 +1,7 @@
 // The Mindematics video intro, drawn on a 480x270 grid (4x = 1920x1080). frame(t) draws the picture at t seconds.
 // Open intro.html to watch it; render.js turns it into a video. sound.py uses the same times: change both together.
 const T={spark:.25,head:.6,headEnd:1.9,fire:2.15,world:2.6,first:3.35,gap:.42,climb:.38,round:.42,pop:.35,slide:8.75,type:9.55,key:.08,sub:10.65,out:12.5,end:13.1};
-const W=480,H=270,SW=480,SH=300,CX=331,CY=126,R=50,BULB=229,YO=30,START=95,TURN=11,TILT=.3;
+const TALL=location.hash.includes('tall'),W=TALL?270:480,H=TALL?480:270,SW=480,SH=300,CX=331,CY=126,R=50,BULB=229,YO=TALL?-128:30,START=95,TURN=11,TILT=.3;
 const rgb=(r,g,b)=>(255<<24|b<<16|g<<8|r)>>>0,PAGE=rgb(251,245,234),INK=rgb(2,30,53),GLOW=rgb(255,227,138),HOT=rgb(255,255,255),FOLD=rgb(159,176,204),EDGE=rgb(29,45,80),SOFT=rgb(86,107,132);
 const LAND=[rgb(127,190,82),rgb(109,170,68),rgb(78,130,54)],WOOD=[rgb(98,165,64),rgb(84,146,56),rgb(62,112,46)],SEA=[rgb(56,140,204),rgb(47,127,184),rgb(35,98,148)],ICE=[rgb(255,255,255),rgb(228,238,246),rgb(186,204,220)];
 const cl=x=>Math.max(0,Math.min(1,x)),ease=x=>x<.5?4*x*x*x:1-(2-2*x)**3/2,back=u=>u<=0?0:u>=1?1:1+2.4*(u-1)**3+1.4*(u-1)**2,rand=n=>{const x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)};
@@ -26,7 +26,7 @@ function flash(u){if(u<0||u>.33)return;const f=u/.33,r=12+f*7;for(let k=0;k<12;k
 const dot=(x,y)=>{for(let p=-2;p<=2;p++)for(let q=-2;q<=2;q++)if(Math.abs(p)+Math.abs(q)<4)put(x+p,y+q,Math.abs(p)+Math.abs(q)<2?HOT:GLOW)};
 const burst=(x,y,f)=>{for(let k=0;k<10;k++){const e=4+f*13;put(x+Math.cos(k*Math.PI/5)*e,y+Math.sin(k*Math.PI/5)*e,k%2?HOT:GLOW)}};
 function frame(t){
-  buf.fill(PAGE);ox=240-CX-Math.round(114*ease(cl((t-T.slide)/.85)));
+  buf.fill(PAGE);ox=TALL?135-CX:240-CX-Math.round(114*ease(cl((t-T.slide)/.85)));
   // sky and Earth open from the tip of the stem
   const z=back((t-T.world)/.7),by=CY+R+4;
   if(t>=T.fire)for(const [x,y,c,stem] of sky)if(stem&&y>BULB-14-(BULB-by)*cl((t-T.fire)/(T.world-T.fire))*1.2)put(x,y,c);
@@ -68,10 +68,10 @@ function frame(t){
   });
   // the name types itself
   if(t>T.type-.1){
-    ox=222;const n=Math.min(name.length,Math.max(0,Math.floor((t-T.type)/T.key)+1)),Y=138+YO;
+    ox=TALL?18:222;const n=Math.min(name.length,Math.max(0,Math.floor((t-T.type)/T.key)+1)),Y=(TALL?60:138)+YO;
     for(let i=0;i<n;i++)for(const [x,y] of name[i])put(x,y+Y,INK);
     const at=n?name[n-1].end:0;if(t<T.type+name.length*T.key||(t-T.type)%.7<.35&&t<T.sub)for(let y=-27;y<4;y++)for(let x=2;x<5;x++)put(at+x,y+Y,INK);
-    sub.forEach((l,i)=>{if(t>T.sub+i*.04)for(const [x,y] of l)put(x+2,y+Y+26,SOFT)});
+    sub.forEach((l,i)=>{if(t>T.sub+i*.04)for(const [x,y] of l)put(x+2,y+Y+(TALL?21:26),SOFT)});
   }
   // out: the page breaks up into navy, ready for the episode
   const o=cl((t-T.out)/(T.end-T.out-.1));if(o)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(rand((x>>2)+(y>>2)*120+.9)<o*1.01)buf[y*W+x]=INK;

@@ -1,6 +1,9 @@
 // Season one launch video on a 480x270 grid. shot(t) draws the picture at t seconds. It reuses the drawing code of ../mindematics_intro.
+// #tall in the address draws the same video on 270x480 for phones: V(wide,tall) picks a value for each.
 // A bar of music is 3 s. sound.py and world.py read these times.
 const C={type:.4,key:.062,burst:2.35,head:3.45,flash:3.6,hands:4.5,world:[9,18],seven:18,eps:21,ep:3,end:42,out:53.4,total:54};
+const DATE='JANUARY 17';
+const V=(a,b)=>TALL?b:a;
 const EPS=['It All Began With a Thought','The Things We Want','The Battle for Your Attention','The Moment We Say Yes','The Promise','Where Did All the Money Go?','The Mind Behind the Machine'];
 const SKY=rgb(171,219,243),SKY2=rgb(196,230,246),RED=rgb(216,72,63),BLUE=rgb(63,116,189),BLUE2=rgb(43,82,144),WHITE=HOT,NAVY=EDGE,GOLD=rgb(242,193,78);
 const PAL=['#1D2D50','#6C7A88','#FFE38A','#F2C14E','#FFE9A8','#ffffff','#D3DCE6','#3F74BD','#2B5290','#D8483F','#A8332C','#3E8E41','#2E6E32','#8a4b2a','#d99a66','#5A3426'].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
@@ -38,66 +41,72 @@ const star=(x,y)=>{for(let p=-3;p<=3;p++)for(let q=-3;q<=3;q++){const d=Math.abs
 const rays=(x,y,u,r0=14)=>{if(u<0||u>.4)return;const r=r0+u*24;for(let k=0;k<12;k++)for(let e=0;e<4;e+=.5)px(x+Math.cos(k*Math.PI/6)*(r+e),y+Math.sin(k*Math.PI/6)*(r+e),GLOW)};
 const pops=(x,y,u,c=HOT)=>{if(u<0||u>.35)return;for(let k=0;k<12;k++){const e=8+u*70;box(x+Math.cos(k*.5236)*e,y+Math.sin(k*.5236)*e,2,2,k%2?c:GLOW)}};
 let big=[],small,hand,W0=[],P={};
-const smallHead=(x,y,flip)=>{for(const [a,b,c] of small)px(x+(flip?CX-a:a-CX),y+b-SH,c)}; // x is the bulb, y the bottom edge
+const smallHead=(x,y,flip)=>{for(const [a,b,c] of small)px(x+(flip?CX-a:a-CX),y+b-SH,c)}; // x is the bulb, which sits 71 above y
 
 function opening(t){
-  buf.fill(PAGE);const line='It all began with a thought.',L=letters(line,SERIF(34)),X=Math.round(240-L.w/2),dot=[X+(L.at(-1).end+L.at(-2).end)/2,142];
+  buf.fill(PAGE);const lines=V([['It all began with a thought.',145]],[['It all began',96],['with a thought.',134]]),bx=V(87,201),by=V(28,-152);
+  let n=0;const set=lines.map(([s,y])=>{const L=letters(s,SERIF(34)),o={s,y,L,n,X:Math.round(W/2-L.w/2)};n+=s.length;return o}),z=set.at(-1),dot=[z.X+(z.L.at(-1).end+z.L.at(-2).end)/2,z.y-3];
   const gone=cl((t-C.burst)/.5);
-  if(!gone)text(line,SERIF(34),240,145,INK,{t:t-C.type,key:C.key,caret:true});
-  else L.forEach((l,i)=>{for(const [a,b] of l){const r=rand(a*3.1+b*7.7+i);if(r>gone)px(X+a,145+b-gone*r*30,INK)}});
+  for(const {s,y,L,n,X} of set)if(!gone)text(s,SERIF(34),W/2,y,INK,{t:t-C.type-n*C.key,key:C.key,caret:!TALL||n>0||t<C.type+s.length*C.key-.25});
+  else L.forEach((l,i)=>{for(const [a,b] of l){const r=rand(a*3.1+b*7.7+i);if(r>gone)px(X+a,y+b-gone*r*30,INK)}});
   const u=(t-C.burst)/(C.head-C.burst);
-  if(u>0)for(let i=0;i<big.length;i++){const [x,y,c]=big[i],p=cl((u-rand(i)*.4)/.6);if(!p)continue;const e=ease(p),m=Math.sin(e*Math.PI);px(dot[0]+(x-87-dot[0])*e+(rand(i+.3)-.5)*190*m,dot[1]+(y-28-dot[1])*e+(rand(i+.7)-.5)*150*m,c)}
-  if(t>C.flash)for(const d of [0,.32])rays(249,92,t-C.flash-d,24);
+  if(u>0)for(let i=0;i<big.length;i++){const [x,y,c]=big[i],p=cl((u-rand(i)*.4)/.6);if(!p)continue;const e=ease(p),m=Math.sin(e*Math.PI);px(dot[0]+(x-bx-dot[0])*e+(rand(i+.3)-.5)*190*m,dot[1]+(y-by-dot[1])*e+(rand(i+.7)-.5)*150*m,c)}
+  if(t>C.flash)for(const d of [0,.32])rays(336-bx,120-by,t-C.flash-d,24);
 }
 function exchange(t){
-  buf.fill(PAGE);const e=1-(1-cl(t/1.3))**3,lay=(d,dx,dy)=>{for(let i=0;i<SW*SH;i++)if(d[i])px(i%SW+dx,(i/SW|0)-30+dy,d[i])};
+  buf.fill(PAGE);const e=1-(1-cl(t/1.3))**3,lay=(d,dx,dy)=>{for(let i=0;i<SW*SH;i++)if(d[i])px(i%SW+dx-V(0,207),(i/SW|0)-V(30,-180)+dy,d[i])};
   lay(hand[0],0,0);const near=t>3?Math.round(7*ease(cl((t-3)/1.2))):0;
   lay(hand[1],Math.round(-250*(1-e))+near,Math.round(70*(1-e)));lay(hand[2],Math.round(230*(1-e))-near,Math.round(-60*(1-e)));
-  ['What if I made','what you need,'].forEach((s,i)=>text(s,SERIF(25),22,60+i*27,INK,{t:t-.5-i*.55,key:.036,left:true}));
-  ['and you made','what I need?'].forEach((s,i)=>text(s,ITAL(25),22,126+i*27,INK,{t:t-1.9-i*.5,key:.036,left:true}));
+  ['What if I made','what you need,'].forEach((s,i)=>text(s,SERIF(V(25,31)),V(22,20),V(60,62)+i*V(27,34),INK,{t:t-.5-i*.55,key:.036,left:true}));
+  ['and you made','what I need?'].forEach((s,i)=>text(s,ITAL(V(25,31)),V(22,20),V(126,140)+i*V(27,34),INK,{t:t-1.9-i*.5,key:.036,left:true}));
 }
 function growing(t){
   buf.set(W0[Math.max(0,Math.min(W0.length-1,Math.round(t*30)))]);
-  [['One trade became a market.',.5,3],['The market became a city.',3.2,5.8],['And the city changed the world.',6,8.7]].forEach(([s,a,b])=>{
-    if(t<a||t>b)return;const L=letters(s,SERIF(25)),w=Math.round((L.w+28)*(1-(1-cl((t-a)/.3))**3)*(1-ease(cl((t-b+.2)/.2))));box(0,214,w+10,36,PAGE);if(w>L.w+20)text(s,SERIF(25),18,239,INK,{t:t-a-.15,key:.02,left:true});
+  [[V(['One trade became a market.'],['One trade','became a market.']),.5,3],[V(['The market became a city.'],['The market','became a city.']),3.2,5.8],[V(['And the city changed the world.'],['And the city','changed the world.']),6,8.7]].forEach(([ls,a,b])=>{
+    if(t<a||t>b)return;const out=1-ease(cl((t-b+.2)/.2));let n=0;
+    ls.forEach((s,i)=>{const L=letters(s,SERIF(25)),w=Math.round((L.w+28)*(1-(1-cl((t-a-i*.12)/.3))**3)*out),y=V(214,64)+i*36;box(0,y,w+V(10,0),36,PAGE);if(w>L.w+20)text(s,SERIF(25),V(18,14),y+25,INK,{t:t-a-.15-n*.02,key:.02,left:true});n+=s.length});
   });
 }
 function seven(t){
-  buf.fill(INK);for(let i=0;i<7;i++){const z=t-.25-i*.12;if(z>0){const x=240+(i-3)*34;star(x,Math.round(96-Math.sin(cl(z/.35)*Math.PI)*12));rays(x,96,z,7)}}
-  text('Seven thoughts.',SERIF(38),240,160,PAGE,{t:t-.5,key:.03});text('One season.',ITAL(38),240,202,GLOW,{t:t-1.3,key:.03});
+  buf.fill(INK);for(let i=0;i<7;i++){const z=t-.25-i*.12;if(z>0){const x=W/2+(i-3)*V(34,32),y0=V(96,180);star(x,Math.round(y0-Math.sin(cl(z/.35)*Math.PI)*12));rays(x,y0,z,7)}}
+  text('Seven thoughts.',SERIF(V(38,36)),W/2,V(160,248),PAGE,{t:t-.5,key:.03});text('One season.',ITAL(V(38,36)),W/2,V(202,290),GLOW,{t:t-1.3,key:.03});
 }
 const beat=.75;
 const VIG=[
- t=>{box(0,236,W,34,rgb(109,170,68));box(0,236,W,3,rgb(78,130,54)); // history: from a stall to a robot
-   ['shop','boat','factory','bank','robot'].forEach((k,i)=>{const u=t-.25-i*.42,x=[52,150,250,346,430][i];if(u>0&&u<.3)star(x,Math.round(80+(200-80)*(u/.3)**2));const z=back((u-.3)/.35);stamp(P[k],x,238,z);pops(x,215,u-.3)})},
- t=>{smallHead(150,H); // a mind, and the things it wants, one after another
-   const w=back((t-.2)/.4),y=Math.round(Math.sin(t*3)*2);[[198,190,4],[214,178,7]].forEach(([x,b,r],i)=>{if(t>.1+i*.08){disc(x,b+y,r+1,NAVY);disc(x,b+y,r,WHITE)}});
-   for(let j=-52;j<=52;j++)for(let i=-78;i<=78;i++){const q=(i/77/w)**2+(j/50/w)**2;if(q<1.0)px(304+i,150+y+j,q>.945?NAVY:WHITE)}
-   const k=Math.floor((t-.4)/.42);if(t>.4){const u=(t-.4)%.42;stamp(P[['house','shoes','pencil','phone','book','people','coinbig'][k%7]],304,178+y,back(u/.2));}rays(150,H-71,t%.42,12)},
- t=>{smallHead(240,H); // everything shouting at once
-   [[74,152,0],[50,208,0],[84,262,0],[406,152,1],[430,208,1],[396,262,1]].forEach(([x,y,f],i)=>{const u=t-.15-i*.13;if(u<0)return;const hit=(t+i*.19)%.375,s=back(u/.3)*(1+.12*Math.max(0,1-hit/.12));stamp(P.mega,x+(f?-1:1)*Math.round(3*Math.max(0,1-hit/.1)),y,s,!!f);
-     for(let k=0;k<3;k++){const r=((t*1.6+k/3+i*.17)%1),d=36+r*70,cx=x+(f?-1:1)*8,cy=y-30,a0=Math.atan2(190-cy,240-cx);if(r<.8)for(let a=-.42;a<=.42;a+=.018)box(cx+Math.cos(a0+a)*d,cy+Math.sin(a0+a)*d,2,2,r<.45?WHITE:SKY2)}});
-   if(t%.375<.19)[[-1,-1],[0,-1],[1,-1]].forEach(([a,b])=>{for(let i=0;i<9;i++)box(240+a*(20+i*.8)*1.6,160+b*(4+i)+Math.abs(a)*12,2,2,RED)})},
- t=>{const go=1.0,on=t>go,u=t-go; // the pause, then yes
-   box(0,248,W,22,rgb(16,46,74));const b=on?Math.sin(cl(u/.3)*Math.PI)*.1:0;stamp(P.shopbig,300,250,1+b);
-   const p=cl((t-.2)/.8);if(p<1&&t>.2){const x=70+(276-70)*p,y=210-Math.sin(p*Math.PI)*105;stamp(P.coin,x,y+8,1)}
-   if(on){text('Yes.',ITAL(76),118,Math.round(214-(1-back(u/.35))*30),GLOW);pops(276,205,u);for(let k=0;k<4;k++){const v=u-.5-k*.35;if(v>0&&v<.7){const q=v/.7;stamp(P.coin,20+k*8+(276-20)*q,226-Math.sin(q*Math.PI)*(118-k*8),1)}pops(276,205,v-.7)}}},
- t=>{const sea=214;box(0,sea,W,H-sea,BLUE);for(let k=0;k<26;k++){const x=((rand(k)*W+t*(14+k%3*8))%(W+30))-20;box(x,sea+6+k%6*9,10+k%3*5,2,k%2?rgb(103,150,212):BLUE2)} // the promise crosses the sea and arrives
-   for(let j=0;j<22;j++)box(352-j*2,206+j,160+j*2,1,j<7?rgb(109,170,68):rgb(227,200,142));stamp(P.house,424,209,1,true);const q=ease(cl(t/2.1));
-   stamp(P.ship,40+q*232,218+Math.round(Math.sin(t*4)*1.5),1);const f=cl((t-2.05)/.4);if(f>0)stamp(P.parcel,300+(382-300)*f,206-Math.sin(f*Math.PI)*46,1);if(t>2.45){text('Thank you!',SERIF(18),424,128,NAVY);pops(382,195,t-2.45)}
-   stamp(P.cloud,90-t*8,120,1);stamp(P.cloud,330-t*8,112,1)},
- t=>{box(0,250,W,20,rgb(16,46,74)); // coins pour out and fall away
-   for(let k=0;k<64;k++){const u=t-.25-k*.042;if(u<0)continue;const a=(rand(k+.2)-.5)*330,x=240+a*u,y=150-(150+rand(k+.6)*90)*u+230*u*u;if(y<H+10)stamp(rand(k)<.5?P.coin:P.coinside,x,y,1)}
-   stamp(P.bankbig,240,252,1+.05*Math.max(0,1-(t%.375)/.1));},
- t=>{smallHead(130,H,true);stamp(P.robotbig,350,H+4,1); // mind and machine
-   const n=Math.floor(t/beat),u=(t%beat)/beat,e=ease(cl(u*1.25)),p=n%2?1-e:e,[a,b]=[[130,H-86],[350,150]];rays(130,H-71,n%2?t%beat-.6:t%beat,12);
-   for(let k=8;k>=0;k--){const q=n%2?Math.min(1,p+k*.022):Math.max(0,p-k*.022),x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*42;k?box(x,y,k<5?3:2,k<5?3:2,GOLD):star(Math.round(x),Math.round(y))}if(!(n%2))rays(350,165,t%beat-.6,20)}];
+ t=>{const GR=rgb(109,170,68),GD=rgb(78,130,54),at=V([[52,238],[150,238],[250,238],[346,238],[430,238]],[[72,250],[196,250],[72,350],[196,350],[135,450]]); // history: from a stall to a robot
+   for(const y of V([238],[250,350,450])){box(0,y-2,W,V(34,12),GR);box(0,y-2,W,3,GD)}
+   ['shop','boat','factory','bank','robot'].forEach((k,i)=>{const u=t-.25-i*.42,[x,y]=at[i];if(u>0&&u<.3)star(x,Math.round(y-158+120*(u/.3)**2));const z=back((u-.3)/.35);stamp(P[k],x,y,z*V(1,.84));pops(x,y-23,u-.3)})},
+ t=>{const hx=V(150,94),hy=V(H,440),bx=V(304,172),by=V(150,236);smallHead(hx,hy); // a mind, and the things it wants, one after another
+   const w=back((t-.2)/.4),y=Math.round(Math.sin(t*3)*2);V([[198,190,4],[214,178,7]],[[128,326,4],[140,306,7]]).forEach(([x,b,r],i)=>{if(t>.1+i*.08){disc(x,b+y,r+1,NAVY);disc(x,b+y,r,WHITE)}});
+   for(let j=-52;j<=52;j++)for(let i=-78;i<=78;i++){const q=(i/77/w)**2+(j/50/w)**2;if(q<1.0)px(bx+i,by+y+j,q>.945?NAVY:WHITE)}
+   const k=Math.floor((t-.4)/.42);if(t>.4){const u=(t-.4)%.42;stamp(P[['house','shoes','pencil','phone','book','people','coinbig'][k%7]],bx,by+28+y,back(u/.2));}rays(hx,hy-71,t%.42,12)},
+ t=>{const hx=W/2,hy=V(H,430);smallHead(hx,hy); // everything shouting at once
+   V([[74,152,0],[50,208,0],[84,262,0],[406,152,1],[430,208,1],[396,262,1]],[[58,248,0],[40,318,0],[42,400,0],[212,248,1],[230,318,1],[228,400,1]]).forEach(([x,y,f],i)=>{const u=t-.15-i*.13;if(u<0)return;const hit=(t+i*.19)%.375,s=back(u/.3)*(1+.12*Math.max(0,1-hit/.12));stamp(P.mega,x+(f?-1:1)*Math.round(3*Math.max(0,1-hit/.1)),y,s,!!f);
+     if(TALL&&y>300)return;for(let k=0;k<3;k++){const r=((t*1.6+k/3+i*.17)%1),d=36+r*V(70,46),cx=x+(f?-1:1)*8,cy=y-30,a0=Math.atan2(hy-80-cy,hx-cx);if(r<.8)for(let a=-.42;a<=.42;a+=.018)box(cx+Math.cos(a0+a)*d,cy+Math.sin(a0+a)*d,2,2,r<.45?WHITE:SKY2)}});
+   if(t%.375<.19)[[-1,-1],[0,-1],[1,-1]].forEach(([a,b])=>{for(let i=0;i<9;i++)box(hx+a*(20+i*.8)*1.6,hy-110+b*(4+i)+Math.abs(a)*12,2,2,RED)})},
+ t=>{const go=1.0,on=t>go,u=t-go,sx=V(300,146),sy=V(250,430),ix=V(276,122),x0=V(70,-16),x1=V(20,-24); // the pause, then yes
+   box(0,sy-2,W,H-sy+2,rgb(16,46,74));const b=on?Math.sin(cl(u/.3)*Math.PI)*.1:0;stamp(P.shopbig,sx,sy,1+b);
+   const p=cl((t-.2)/.8);if(p<1&&t>.2)stamp(P.coin,x0+(ix-x0)*p,sy-32-Math.sin(p*Math.PI)*105,1);
+   if(on){text('Yes.',ITAL(V(76,84)),V(118,130),Math.round(V(214,250)-(1-back(u/.35))*30),GLOW);pops(ix,sy-45,u);for(let k=0;k<4;k++){const v=u-.5-k*.35;if(v>0&&v<.7){const q=v/.7;stamp(P.coin,x1+k*8+(ix-x1)*q,sy-24-Math.sin(q*Math.PI)*(V(118,90)-k*8),1)}pops(ix,sy-45,v-.7)}}},
+ t=>{const sea=V(214,372),d=sea-214,hx=V(424,212),px0=V(382,164),a=V(352,146),s0=V(40,-30),s1=V(232,96);box(0,sea,W,H-sea,BLUE);for(let k=0;k<V(26,40);k++){const x=((rand(k)*W+t*(14+k%3*8))%(W+30))-20;box(x,sea+6+k%V(6,11)*9,10+k%3*5,2,k%2?rgb(103,150,212):BLUE2)} // the promise crosses the sea and arrives
+   for(let j=0;j<22;j++)box(a-j*2,206+d+j,160+j*2,1,j<7?rgb(109,170,68):rgb(227,200,142));stamp(P.house,hx,209+d,1,true);const q=ease(cl(t/2.1));
+   stamp(P.ship,s0+q*s1,218+d+Math.round(Math.sin(t*4)*1.5),1);const f=cl((t-2.05)/.4),f0=s0+s1+V(28,20);if(f>0)stamp(P.parcel,f0+(px0-f0)*f,206+d-Math.sin(f*Math.PI)*46,1);if(t>2.45){text('Thank you!',SERIF(V(18,21)),V(424,204),128+d,NAVY);pops(px0,195+d,t-2.45)}
+   stamp(P.cloud,V(90,60)-t*8,V(120,228),1);stamp(P.cloud,V(330,212)-t*8,V(112,196),1)},
+ t=>{const gy=V(252,430),cx=W/2;box(0,gy-2,W,H-gy+2,rgb(16,46,74)); // coins pour out and fall away
+   for(let k=0;k<V(64,72);k++){const u=t-.25-k*.042;if(u<0)continue;const a=(rand(k+.2)-.5)*V(330,210),x=cx+a*u,y=gy-102-(V(150,190)+rand(k+.6)*V(90,120))*u+230*u*u;if(y<H+10)stamp(rand(k)<.5?P.coin:P.coinside,x,y,1)}
+   stamp(P.bankbig,cx,gy,1+.05*Math.max(0,1-(t%.375)/.1));},
+ t=>{const hx=V(130,70),hy=V(H,440),rx=V(350,200),ry=V(H+4,430);if(TALL)box(0,ry-2,W,H,rgb(233,223,202));smallHead(hx,hy,true);stamp(P.robotbig,rx,ry,1); // mind and machine
+   const n=Math.floor(t/beat),u=(t%beat)/beat,e=ease(cl(u*1.25)),p=n%2?1-e:e,[a,b]=[[hx,hy-86],[rx,ry-124]];rays(hx,hy-71,n%2?t%beat-.6:t%beat,12);
+   for(let k=8;k>=0;k--){const q=n%2?Math.min(1,p+k*.022):Math.max(0,p-k*.022),x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*42;k?box(x,y,k<5?3:2,k<5?3:2,GOLD):star(Math.round(x),Math.round(y))}if(!(n%2))rays(rx,ry-109,t%beat-.6,20)}];
+const SPLIT=[['It All Began','With a Thought'],['The Things','We Want'],['The Battle for','Your Attention'],['The Moment','We Say Yes'],['The Promise'],['Where Did All','the Money Go?'],['The Mind','Behind the Machine']];
 const LOOK=[[PAGE,INK,SOFT],[SKY,INK,BLUE2],[SKY2,INK,BLUE2],[INK,PAGE,GLOW],[SKY2,INK,BLUE2],[INK,PAGE,GLOW],[PAGE,INK,SOFT]];
-function episode(i,t){const [bg,fg,no]=LOOK[i];buf.fill(bg);VIG[i](t);text('EPISODE '+(i+1),SANS(13),240,34,no,{track:3});text(EPS[i],SERIF(33),240,68,fg,{t:t-.08,key:.016})}
+function episode(i,t){const [bg,fg,no]=LOOK[i];buf.fill(bg);VIG[i](t);text('EPISODE '+(i+1),SANS(13),W/2,V(34,58),no,{track:3});let n=0;for(const [k,s] of V([EPS[i]],SPLIT[i]).entries()){text(s,SERIF(V(33,letters(s,SERIF(34)).w>244?31:34)),W/2,V(68,96)+k*38,fg,{t:t-.08-n*.016,key:.016});n+=s.length}}
 function finale(t){ // the intro again, faster, then the season's name
   T.out=99;T.end=100;const a=3.2,u=t<2.9?a+(8.7-a)*t/2.9:8.7+t-2.9;frame(u);const s=t-6;
-  if(s>0){const x=224;text("Let’s Get to",ITAL(27),x,221,INK,{t:s,key:.04,left:true});text('Business',ITAL(27),x+letters("Let’s Get to ",ITAL(27)).w,221,INK,{t:s-.5,key:.04,left:true})}
-  if(t>5.6)text('SEASON ONE',SANS(13),225,195,SOFT,{track:3,left:true});if(t>7.8)text('COMING SOON',SANS(13),225,248,SOFT,{track:3,left:true});
+  const x=V(224,20),y=V(221,130);
+  if(s>0){text("Let’s Get to",ITAL(27),x,y,INK,{t:s,key:.04,left:true});text('Business',ITAL(27),x+letters("Let’s Get to ",ITAL(27)).w,y,INK,{t:s-.5,key:.04,left:true})}
+  if(t>5.6)text('SEASON ONE',SANS(13),V(225,21),V(195,104),SOFT,{track:3,left:true});
+  if(t>7.8)text(DATE,SANS(16),x+1,y+V(27,23),INK,{track:3,left:true});
 }
 const SHOTS=[[0,opening],[C.hands,exchange],[C.world[0],growing],[C.seven,seven],...EPS.map((_,i)=>[C.eps+i*C.ep,t=>episode(i,t)]),[C.end,finale]];
 const draw=(i,t)=>{ox=0;SHOTS[i][1](t-SHOTS[i][0])};
@@ -116,10 +125,12 @@ const EXTRA={
  shoes:'<path fill="var(--red)" d="M-52 -46h28q6 22 34 26q34 4 38 20H-52z"/><rect x="-54" y="-2" width="104" height="10" fill="#fff"/><path stroke="#fff" stroke-width="6" d="M-20 -30l12 -8M-8 -20l12 -8"/>',
  cloud:'<path fill="#fff" d="M-60 0q0 -22 24 -22q8 -26 34 -20q22 -10 30 14q28 0 28 28z"/>'};
 const ready2=(async()=>{
-  await ready;await Promise.all([SERIF(34),ITAL(27),SANS(13)].map(f=>document.fonts.load(f,'Mind')));
+  await ready;ox=0;await Promise.all([SERIF(34),ITAL(27),SANS(13)].map(f=>document.fonts.load(f,'Mind')));
   const s=await load(SCENES[0]);for(let i=0;i<s.length;i++)if(s[i])big.push([i%SW,i/SW|0,s[i]]);
   small=head.filter(([x,y])=>y>=203).map(([x,y,c])=>[x,y,Math.abs(x-CX)<3&&y<216?NAVY:c]);for(let y=205;y<217;y++)for(let x=CX-2;x<=CX+2;x++)small.push([x,y,NAVY]);hand=await Promise.all(HANDS.map(load));
+  if(TALL){const [B,S2]=await Promise.all(NECKS.map(load)),more=(d,y0,y1,l)=>{for(let y=y0;y<y1;y++)for(let x=0;x<SW;x++)if(d[y*SW+x])l.push([x,y,d[y*SW+x]])};
+    big=big.filter(([,y])=>y<270);more(B,270,340,big);small=small.filter(([,y])=>y<270);more(S2,270,390,small);head=head.filter(([,y])=>y<270);more(S2,270,390,head)}
   const D=DRAWN,S={shop:[D[3],.86],boat:[D[8],.72],factory:[D[4],.74],bank:[D[1],.86],robot:[D[7],.86],house:[EXTRA.house,.8],shoes:[EXTRA.shoes,.8],pencil:[D[5],.62],phone:[EXTRA.phone,.68],book:[D[10],.62],people:[D[9],.7],coinbig:[EXTRA.coin,.85],mega:[D[2],.66],shopbig:[D[3],1.3],coin:[EXTRA.coin,.24],coinside:[EXTRA.coinside,.24],ship:[D[8],1.0],parcel:[EXTRA.parcel,.42],bankbig:[D[1],1.25],robotbig:[D[7],1.35]};
   for(const k in S)P[k]=await sprite(...S[k]);P.cloud=await sprite(EXTRA.cloud,.5,false);
-  const n=Math.round((C.world[1]-C.world[0])*30)+12;W0=await Promise.all(Array.from({length:n},(_,i)=>load(`build/w${String(i).padStart(3,'0')}.png`)));
+  const n=Math.round((C.world[1]-C.world[0])*30)+12;W0=await Promise.all(Array.from({length:n},(_,i)=>load(`build/${V('w','t')}${String(i).padStart(3,'0')}.png`)));
 })();
