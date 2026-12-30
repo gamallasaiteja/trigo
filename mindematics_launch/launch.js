@@ -1,0 +1,125 @@
+// Season one launch video on a 480x270 grid. shot(t) draws the picture at t seconds. It reuses the drawing code of ../mindematics_intro.
+// A bar of music is 3 s. sound.py and world.py read these times.
+const C={type:.4,key:.062,burst:2.35,head:3.45,flash:3.6,hands:4.5,world:[9,18],seven:18,eps:21,ep:3,end:42,out:53.4,total:54};
+const EPS=['It All Began With a Thought','The Things We Want','The Battle for Your Attention','The Moment We Say Yes','The Promise','Where Did All the Money Go?','The Mind Behind the Machine'];
+const SKY=rgb(171,219,243),SKY2=rgb(196,230,246),RED=rgb(216,72,63),BLUE=rgb(63,116,189),BLUE2=rgb(43,82,144),WHITE=HOT,NAVY=EDGE,GOLD=rgb(242,193,78);
+const PAL=['#1D2D50','#6C7A88','#FFE38A','#F2C14E','#FFE9A8','#ffffff','#D3DCE6','#3F74BD','#2B5290','#D8483F','#A8332C','#3E8E41','#2E6E32','#8a4b2a','#d99a66','#5A3426'].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<W&&y<H)buf[y*W+x]=c},box=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(Math.round(x)+i,Math.round(y)+j,c)};
+const disc=(x,y,r,c)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+r*.6)px(Math.round(x)+i,Math.round(y)+j,c)};
+
+// text: each letter as a list of cells, typed in from t0 when key is given
+const glyph={};
+function letters(s,font,track=0){
+  const id=s+font+track;if(glyph[id])return glyph[id];
+  const c=document.createElement('canvas');c.width=520;c.height=90;const x=c.getContext('2d',{willReadFrequently:true});x.font=font;let p=6;
+  const o=[...s].map((ch,i)=>{p=6+x.measureText(s.slice(0,i+1)).width-x.measureText(ch).width+track*i;x.clearRect(0,0,520,90);x.fillText(ch,Math.round(p),60);const d=x.getImageData(0,0,520,90).data,l=[];for(let k=0;k<520*90;k++)if(d[k*4+3]>118)l.push([k%520-6,(k/520|0)-60]);p=6+x.measureText(s.slice(0,i+1)).width+track*(i+1);l.end=p-6;return l});
+  o.w=p-6-track;return glyph[id]=o;
+}
+const SERIF=n=>`600 ${n}px Newsreader`,ITAL=n=>`italic 600 ${n}px Newsreader`,SANS=n=>`700 ${n}px Figtree`;
+function text(s,font,x,y,c,{t=1e9,key=0,track=0,left=false,caret=false}={}){
+  const L=letters(s,font,track),X=Math.round(left?x:x-L.w/2),n=key?Math.max(0,Math.min(L.length,Math.floor(t/key)+1)):t>=0?L.length:0;
+  for(let i=0;i<n;i++)for(const [a,b] of L[i])px(X+a,y+b,c);
+  if(caret&&t>-.3&&t<L.length*key+.25)box(X+(n?L[n-1].end:0)+1,y-22,2,25,c);
+  return [X,L];
+}
+// vector drawing to pixels: flat colours only, with a one-cell navy edge
+const COL={ink:'#1D2D50',rest:'#6C7A88',fire:'#FFE38A',bg:'#F2C14E',pale:'#FFE9A8',white:'#ffffff',cream:'#D3DCE6',blue:'#3F74BD',blue2:'#2B5290',red:'#D8483F',red2:'#A8332C',leaf:'#3E8E41',leaf2:'#2E6E32'};
+async function sprite(svg,s,edge=true){
+  const w=Math.ceil(176*s)+4,h=Math.ceil(150*s)+4,q=4,i=new Image(),ox=w/2,oy=Math.round(126*s)+2;
+  i.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w*q}" height="${h*q}"><g transform="translate(${ox*q} ${oy*q}) scale(${s*q})">${svg.replace(/var\(--(\w+)\)/g,(_,k)=>COL[k]||'#1D2D50')}</g></svg>`);await i.decode();
+  const c=document.createElement('canvas');c.width=w*q;c.height=h*q;const x=c.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(0,0,w*q,h*q).data,o=new Uint32Array(w*h);
+  for(let y=0;y<h;y++)for(let X=0;X<w;X++){let r=0,g=0,b=0,a=0;for(let j=0;j<q;j++)for(let k=0;k<q;k++){const m=((y*q+j)*w*q+X*q+k)*4,e=d[m+3];r+=d[m]*e;g+=d[m+1]*e;b+=d[m+2]*e;a+=e}if(a<255*q*q*.45)continue;r/=a;g/=a;b/=a;let z=1e9,n;for(const p of PAL){const e=(p[0]-r)**2+(p[1]-g)**2+(p[2]-b)**2;if(e<z){z=e;n=p}}o[y*w+X]=rgb(...n)}
+  if(edge){const m=o.slice();for(let y=1;y<h-1;y++)for(let X=1;X<w-1;X++)if(!m[y*w+X]&&(m[y*w+X-1]||m[y*w+X+1]||m[y*w+X-w]||m[y*w+X+w]))o[y*w+X]=NAVY}
+  return Object.assign(o,{w,h,ox:Math.round(ox),oy});
+}
+function stamp(o,x,y,z=1,flip=false,c=0){if(z<=.03)return;x=Math.round(x);y=Math.round(y);
+  for(let j=Math.floor(-o.oy*z);j<(o.h-o.oy)*z;j++)for(let i=Math.floor(-o.w*z);i<o.w*z;i++){const X=Math.floor((i+.5)/z*(flip?-1:1)+o.ox),Y=Math.floor((j+.5)/z+o.oy);if(X>=0&&Y>=0&&X<o.w&&Y<o.h&&o[Y*o.w+X])px(x+i,y+j,c||o[Y*o.w+X])}}
+const star=(x,y)=>{for(let p=-3;p<=3;p++)for(let q=-3;q<=3;q++){const d=Math.abs(p)+Math.abs(q);if(d<5)px(x+p,y+q,d<2?HOT:d<4?GLOW:GOLD)}};
+const rays=(x,y,u,r0=14)=>{if(u<0||u>.4)return;const r=r0+u*24;for(let k=0;k<12;k++)for(let e=0;e<4;e+=.5)px(x+Math.cos(k*Math.PI/6)*(r+e),y+Math.sin(k*Math.PI/6)*(r+e),GLOW)};
+const pops=(x,y,u,c=HOT)=>{if(u<0||u>.35)return;for(let k=0;k<12;k++){const e=8+u*70;box(x+Math.cos(k*.5236)*e,y+Math.sin(k*.5236)*e,2,2,k%2?c:GLOW)}};
+let big=[],small,hand,W0=[],P={};
+const smallHead=(x,y,flip)=>{for(const [a,b,c] of small)px(x+(flip?CX-a:a-CX),y+b-SH,c)}; // x is the bulb, y the bottom edge
+
+function opening(t){
+  buf.fill(PAGE);const line='It all began with a thought.',L=letters(line,SERIF(34)),X=Math.round(240-L.w/2),dot=[X+(L.at(-1).end+L.at(-2).end)/2,142];
+  const gone=cl((t-C.burst)/.5);
+  if(!gone)text(line,SERIF(34),240,145,INK,{t:t-C.type,key:C.key,caret:true});
+  else L.forEach((l,i)=>{for(const [a,b] of l){const r=rand(a*3.1+b*7.7+i);if(r>gone)px(X+a,145+b-gone*r*30,INK)}});
+  const u=(t-C.burst)/(C.head-C.burst);
+  if(u>0)for(let i=0;i<big.length;i++){const [x,y,c]=big[i],p=cl((u-rand(i)*.4)/.6);if(!p)continue;const e=ease(p),m=Math.sin(e*Math.PI);px(dot[0]+(x-87-dot[0])*e+(rand(i+.3)-.5)*190*m,dot[1]+(y-28-dot[1])*e+(rand(i+.7)-.5)*150*m,c)}
+  if(t>C.flash)for(const d of [0,.32])rays(249,92,t-C.flash-d,24);
+}
+function exchange(t){
+  buf.fill(PAGE);const e=1-(1-cl(t/1.3))**3,lay=(d,dx,dy)=>{for(let i=0;i<SW*SH;i++)if(d[i])px(i%SW+dx,(i/SW|0)-30+dy,d[i])};
+  lay(hand[0],0,0);const near=t>3?Math.round(7*ease(cl((t-3)/1.2))):0;
+  lay(hand[1],Math.round(-250*(1-e))+near,Math.round(70*(1-e)));lay(hand[2],Math.round(230*(1-e))-near,Math.round(-60*(1-e)));
+  ['What if I made','what you need,'].forEach((s,i)=>text(s,SERIF(25),22,60+i*27,INK,{t:t-.5-i*.55,key:.036,left:true}));
+  ['and you made','what I need?'].forEach((s,i)=>text(s,ITAL(25),22,126+i*27,INK,{t:t-1.9-i*.5,key:.036,left:true}));
+}
+function growing(t){
+  buf.set(W0[Math.max(0,Math.min(W0.length-1,Math.round(t*30)))]);
+  [['One trade became a market.',.5,3],['The market became a city.',3.2,5.8],['And the city changed the world.',6,8.7]].forEach(([s,a,b])=>{
+    if(t<a||t>b)return;const L=letters(s,SERIF(25)),w=Math.round((L.w+28)*(1-(1-cl((t-a)/.3))**3)*(1-ease(cl((t-b+.2)/.2))));box(0,214,w+10,36,PAGE);if(w>L.w+20)text(s,SERIF(25),18,239,INK,{t:t-a-.15,key:.02,left:true});
+  });
+}
+function seven(t){
+  buf.fill(INK);for(let i=0;i<7;i++){const z=t-.25-i*.12;if(z>0){const x=240+(i-3)*34;star(x,Math.round(96-Math.sin(cl(z/.35)*Math.PI)*12));rays(x,96,z,7)}}
+  text('Seven thoughts.',SERIF(38),240,160,PAGE,{t:t-.5,key:.03});text('One season.',ITAL(38),240,202,GLOW,{t:t-1.3,key:.03});
+}
+const beat=.75;
+const VIG=[
+ t=>{box(0,236,W,34,rgb(109,170,68));box(0,236,W,3,rgb(78,130,54)); // history: from a stall to a robot
+   ['shop','boat','factory','bank','robot'].forEach((k,i)=>{const u=t-.25-i*.42,x=[52,150,250,346,430][i];if(u>0&&u<.3)star(x,Math.round(80+(200-80)*(u/.3)**2));const z=back((u-.3)/.35);stamp(P[k],x,238,z);pops(x,215,u-.3)})},
+ t=>{smallHead(150,H); // a mind, and the things it wants, one after another
+   const w=back((t-.2)/.4),y=Math.round(Math.sin(t*3)*2);[[198,190,4],[214,178,7]].forEach(([x,b,r],i)=>{if(t>.1+i*.08){disc(x,b+y,r+1,NAVY);disc(x,b+y,r,WHITE)}});
+   for(let j=-52;j<=52;j++)for(let i=-78;i<=78;i++){const q=(i/77/w)**2+(j/50/w)**2;if(q<1.0)px(304+i,150+y+j,q>.945?NAVY:WHITE)}
+   const k=Math.floor((t-.4)/.42);if(t>.4){const u=(t-.4)%.42;stamp(P[['house','shoes','pencil','phone','book','people','coinbig'][k%7]],304,178+y,back(u/.2));}rays(150,H-71,t%.42,12)},
+ t=>{smallHead(240,H); // everything shouting at once
+   [[74,152,0],[50,208,0],[84,262,0],[406,152,1],[430,208,1],[396,262,1]].forEach(([x,y,f],i)=>{const u=t-.15-i*.13;if(u<0)return;const hit=(t+i*.19)%.375,s=back(u/.3)*(1+.12*Math.max(0,1-hit/.12));stamp(P.mega,x+(f?-1:1)*Math.round(3*Math.max(0,1-hit/.1)),y,s,!!f);
+     for(let k=0;k<3;k++){const r=((t*1.6+k/3+i*.17)%1),d=36+r*70,cx=x+(f?-1:1)*8,cy=y-30,a0=Math.atan2(190-cy,240-cx);if(r<.8)for(let a=-.42;a<=.42;a+=.018)box(cx+Math.cos(a0+a)*d,cy+Math.sin(a0+a)*d,2,2,r<.45?WHITE:SKY2)}});
+   if(t%.375<.19)[[-1,-1],[0,-1],[1,-1]].forEach(([a,b])=>{for(let i=0;i<9;i++)box(240+a*(20+i*.8)*1.6,160+b*(4+i)+Math.abs(a)*12,2,2,RED)})},
+ t=>{const go=1.0,on=t>go,u=t-go; // the pause, then yes
+   box(0,248,W,22,rgb(16,46,74));const b=on?Math.sin(cl(u/.3)*Math.PI)*.1:0;stamp(P.shopbig,300,250,1+b);
+   const p=cl((t-.2)/.8);if(p<1&&t>.2){const x=70+(276-70)*p,y=210-Math.sin(p*Math.PI)*105;stamp(P.coin,x,y+8,1)}
+   if(on){text('Yes.',ITAL(76),118,Math.round(214-(1-back(u/.35))*30),GLOW);pops(276,205,u);for(let k=0;k<4;k++){const v=u-.5-k*.35;if(v>0&&v<.7){const q=v/.7;stamp(P.coin,20+k*8+(276-20)*q,226-Math.sin(q*Math.PI)*(118-k*8),1)}pops(276,205,v-.7)}}},
+ t=>{const sea=214;box(0,sea,W,H-sea,BLUE);for(let k=0;k<26;k++){const x=((rand(k)*W+t*(14+k%3*8))%(W+30))-20;box(x,sea+6+k%6*9,10+k%3*5,2,k%2?rgb(103,150,212):BLUE2)} // the promise crosses the sea and arrives
+   for(let j=0;j<22;j++)box(352-j*2,206+j,160+j*2,1,j<7?rgb(109,170,68):rgb(227,200,142));stamp(P.house,424,209,1,true);const q=ease(cl(t/2.1));
+   stamp(P.ship,40+q*232,218+Math.round(Math.sin(t*4)*1.5),1);const f=cl((t-2.05)/.4);if(f>0)stamp(P.parcel,300+(382-300)*f,206-Math.sin(f*Math.PI)*46,1);if(t>2.45){text('Thank you!',SERIF(18),424,128,NAVY);pops(382,195,t-2.45)}
+   stamp(P.cloud,90-t*8,120,1);stamp(P.cloud,330-t*8,112,1)},
+ t=>{box(0,250,W,20,rgb(16,46,74)); // coins pour out and fall away
+   for(let k=0;k<64;k++){const u=t-.25-k*.042;if(u<0)continue;const a=(rand(k+.2)-.5)*330,x=240+a*u,y=150-(150+rand(k+.6)*90)*u+230*u*u;if(y<H+10)stamp(rand(k)<.5?P.coin:P.coinside,x,y,1)}
+   stamp(P.bankbig,240,252,1+.05*Math.max(0,1-(t%.375)/.1));},
+ t=>{smallHead(130,H,true);stamp(P.robotbig,350,H+4,1); // mind and machine
+   const n=Math.floor(t/beat),u=(t%beat)/beat,e=ease(cl(u*1.25)),p=n%2?1-e:e,[a,b]=[[130,H-86],[350,150]];rays(130,H-71,n%2?t%beat-.6:t%beat,12);
+   for(let k=8;k>=0;k--){const q=n%2?Math.min(1,p+k*.022):Math.max(0,p-k*.022),x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*42;k?box(x,y,k<5?3:2,k<5?3:2,GOLD):star(Math.round(x),Math.round(y))}if(!(n%2))rays(350,165,t%beat-.6,20)}];
+const LOOK=[[PAGE,INK,SOFT],[SKY,INK,BLUE2],[SKY2,INK,BLUE2],[INK,PAGE,GLOW],[SKY2,INK,BLUE2],[INK,PAGE,GLOW],[PAGE,INK,SOFT]];
+function episode(i,t){const [bg,fg,no]=LOOK[i];buf.fill(bg);VIG[i](t);text('EPISODE '+(i+1),SANS(13),240,34,no,{track:3});text(EPS[i],SERIF(33),240,68,fg,{t:t-.08,key:.016})}
+function finale(t){ // the intro again, faster, then the season's name
+  T.out=99;T.end=100;const a=3.2,u=t<2.9?a+(8.7-a)*t/2.9:8.7+t-2.9;frame(u);const s=t-6;
+  if(s>0){const x=224;text("Let’s Get to",ITAL(27),x,221,INK,{t:s,key:.04,left:true});text('Business',ITAL(27),x+letters("Let’s Get to ",ITAL(27)).w,221,INK,{t:s-.5,key:.04,left:true})}
+  if(t>5.6)text('SEASON ONE',SANS(13),225,195,SOFT,{track:3,left:true});if(t>7.8)text('COMING SOON',SANS(13),225,248,SOFT,{track:3,left:true});
+}
+const SHOTS=[[0,opening],[C.hands,exchange],[C.world[0],growing],[C.seven,seven],...EPS.map((_,i)=>[C.eps+i*C.ep,t=>episode(i,t)]),[C.end,finale]];
+const draw=(i,t)=>{ox=0;SHOTS[i][1](t-SHOTS[i][0])};
+function shot(t){
+  let i=SHOTS.length-1;while(SHOTS[i][0]>t+1e-6)i--;const u=(t-SHOTS[i][0])/.27;
+  if(i&&u<1){draw(i-1,t);const old=buf.slice();draw(i,t);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(rand((x>>3)+(y>>3)*61+i*.37)>u*1.02)buf[y*W+x]=old[y*W+x]} // blocks swap one picture for the next
+  else draw(i,t);
+  const o=cl((t-C.out)/(C.total-C.out-.1));if(o)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(rand((x>>2)+(y>>2)*120+.9)<o*1.01)buf[y*W+x]=INK;
+  g.putImageData(img,0,0);
+}
+const EXTRA={
+ house:'<path fill="var(--leaf)" d="M-62 8a17 24 0 0 1 24-34a17 24 0 0 1 10 34z"/><rect x="-32" y="-44" width="64" height="52" fill="#fff"/><rect x="18" y="-44" width="14" height="52" fill="var(--cream)"/><path fill="var(--red)" d="M-42 -42L0 -80L42 -42z"/><path fill="var(--red2)" d="M0 -80L42 -42H22z"/><rect x="-8" y="-24" width="17" height="32" fill="var(--blue)"/><rect x="-26" y="-32" width="12" height="13" fill="var(--fire)"/>',
+ parcel:'<rect x="-26" y="-40" width="52" height="46" fill="#d99a66"/><rect x="-6" y="-40" width="12" height="46" fill="var(--red)"/><path fill="none" stroke="var(--red)" stroke-width="8" d="M0 -42q-16 -20 -18 -4q4 8 18 4q16 -20 18 -4q-4 8 -18 4"/>',
+ coin:'<circle cy="-40" r="34" fill="var(--bg)"/><circle cy="-40" r="22" fill="var(--fire)"/><rect x="-5" y="-54" width="10" height="28" fill="var(--bg)"/>',coinside:'<ellipse cy="-40" rx="15" ry="34" fill="var(--bg)"/><rect x="-5" y="-60" width="8" height="40" fill="var(--fire)"/>',
+ phone:'<rect x="-28" y="-92" width="56" height="98" rx="9" fill="var(--ink)"/><rect x="-21" y="-82" width="42" height="72" fill="var(--blue)"/><rect x="-14" y="-74" width="12" height="12" fill="var(--fire)"/><rect x="3" y="-74" width="12" height="12" fill="#fff"/><rect x="-14" y="-55" width="12" height="12" fill="var(--red)"/><rect x="3" y="-55" width="12" height="12" fill="var(--fire)"/>',
+ shoes:'<path fill="var(--red)" d="M-52 -46h28q6 22 34 26q34 4 38 20H-52z"/><rect x="-54" y="-2" width="104" height="10" fill="#fff"/><path stroke="#fff" stroke-width="6" d="M-20 -30l12 -8M-8 -20l12 -8"/>',
+ cloud:'<path fill="#fff" d="M-60 0q0 -22 24 -22q8 -26 34 -20q22 -10 30 14q28 0 28 28z"/>'};
+const ready2=(async()=>{
+  await ready;await Promise.all([SERIF(34),ITAL(27),SANS(13)].map(f=>document.fonts.load(f,'Mind')));
+  const s=await load(SCENES[0]);for(let i=0;i<s.length;i++)if(s[i])big.push([i%SW,i/SW|0,s[i]]);
+  small=head.filter(([x,y])=>y>=203).map(([x,y,c])=>[x,y,Math.abs(x-CX)<3&&y<216?NAVY:c]);for(let y=205;y<217;y++)for(let x=CX-2;x<=CX+2;x++)small.push([x,y,NAVY]);hand=await Promise.all(HANDS.map(load));
+  const D=DRAWN,S={shop:[D[3],.86],boat:[D[8],.72],factory:[D[4],.74],bank:[D[1],.86],robot:[D[7],.86],house:[EXTRA.house,.8],shoes:[EXTRA.shoes,.8],pencil:[D[5],.62],phone:[EXTRA.phone,.68],book:[D[10],.62],people:[D[9],.7],coinbig:[EXTRA.coin,.85],mega:[D[2],.66],shopbig:[D[3],1.3],coin:[EXTRA.coin,.24],coinside:[EXTRA.coinside,.24],ship:[D[8],1.0],parcel:[EXTRA.parcel,.42],bankbig:[D[1],1.25],robotbig:[D[7],1.35]};
+  for(const k in S)P[k]=await sprite(...S[k]);P.cloud=await sprite(EXTRA.cloud,.5,false);
+  const n=Math.round((C.world[1]-C.world[0])*30)+12;W0=await Promise.all(Array.from({length:n},(_,i)=>load(`build/w${String(i).padStart(3,'0')}.png`)));
+})();
