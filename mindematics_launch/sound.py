@@ -24,11 +24,18 @@ def tick(): t = tt(.03); return filt(rng.standard_normal(len(t)), [1400, 6000], 
 def typing(t, n, key, g=.16):
     for i in range(n): put(tick(), t + i*key + rng.uniform(0, .006), g, rev=.05)
 def tone(a, b, d): t = tt(d); return np.sin(2*np.pi*np.cumsum(a + (b-a)*(t/d))/SR) * np.sin(np.pi*t/d)
-D, Bm, G, A = (38, [50, 57, 62, 66]), (35, [47, 54, 59, 62, 66]), (31, [50, 55, 59, 62]), (33, [49, 52, 57, 61, 64])
+def piano(m, d=3.0, k=1.2): t = tt(d); f = hz(m); return sum(np.sin(2*np.pi*f*h*(1 + .0004*h*h)*t)/h**1.15*np.exp(-t*(k + h*.8)) for h in range(1, 8)) * np.minimum(1, t/.004) * np.minimum(1, (d-t)/.2)
+def braam(m, d=3.4):  # the big film-trailer horn: stacked saws, bright at first, then closing
+    t = tt(d); x = sum(np.sin(2*np.pi*(hz(n)+q)*h*t)/h**1.05*np.exp(-t*(.5+h*.2)) for n in (m, m+7, m+12) for q in (-.4, 0, .5) for h in range(1, 22)); return x/np.abs(x).max() * np.minimum(1, t/.02) * np.minimum(1, (d-t)/.4)
+def impact(d=2.6): t = tt(d); return (np.sin(2*np.pi*np.cumsum(34 + 75*np.exp(-t*10))/SR)*np.exp(-t*1.7) + filt(rng.standard_normal(len(t)), 900, 'low')*np.exp(-t*8)*.9 + filt(rng.standard_normal(len(t)), [1500, 6000], 'band')*np.exp(-t*22)*.25) * np.minimum(1, (d-t)/.3)
+def clock(hi): t = tt(.06); return filt(rng.standard_normal(len(t)), [2000, 7000], 'band')*np.exp(-t*110) + .5*np.sin(2*np.pi*(2500 if hi else 1900)*t)*np.exp(-t*120)
+def hum(ms, d, a=1.5, r=.5):
+    t = tt(d); x = sum(np.sin(2*np.pi*(hz(m)+q)*h*t + h*m)/h**1.5 for m in ms for q in (-.25, .25) for h in range(1, 10)); return filt(x, 420, 'low')/len(ms) * np.minimum(1, t/a) * np.minimum(1, (d-t)/r) * (.85 + .15*np.sin(2*np.pi*.3*t))
+Dm, Bb, F, C, D = (38, [50, 57, 62, 65]), (34, [46, 53, 58, 62, 65]), (41, [48, 53, 57, 60]), (36, [48, 55, 60, 64]), (38, [50, 57, 62, 66, 69])
 def chord(c, t, d, g): put(pad(c[1], d), t, g, bed=True); put(pad([m + 12 for m in c[1][1:]], d), t, g*.35, .2, .5, True)
-def arp(c, t, bars, g, step=B/2, up=12):
-    n = c[1] + [c[1][1] + 12]
-    for i in range(int(bars*4*B/step)): put(pluck(n[[0, 2, 1, 3, 2, 1, 3, 2][i % 8] % len(n)] + up, .45), t + i*step, g*(1.2 if i % 4 == 0 else .8), .45*np.sin(i*1.9), .4, True)
+def keys(c, t, bars, g, step=B/2, up=12):  # the piano pattern
+    n = c[1][-3:]
+    for i in range(round(bars*4*B/step)): put(piano(n[[0, 1, 2, 1, 0, 1, 2, 1][i % 8]] + up + (12 if i % 8 == 6 else 0), 1.8, 2), t + i*step, g*(1.35 if i % 4 == 0 else .85), .3*np.sin(i*1.9), .35, True)
 def beatbar(t, c, g=1.0, claps=True, hats=True):
     for k in range(4):
         put(kick(), t + k*B, .42*g, rev=.03); i = int((t + k*B)*SR); L = int(.3*SR); duck[i:i+L] = np.minimum(duck[i:i+L], 1 - .45*g*np.exp(-np.arange(L)/SR*11))
@@ -36,48 +43,53 @@ def beatbar(t, c, g=1.0, claps=True, hats=True):
         if hats:
             for h in range(4): put(hat(), t + k*B + h*B/4, (.03, .018, .05, .018)[h]*g*2, .3, .05)
         put(bass(c[0] + 12*(k == 3), B*.9), t + k*B, .24*g, rev=0, bed=True)
-# 1 a thought
-typing(.4, 27, .062); chord(D, .2, 4.6, .10); put(swish(1.1), 2.35, .14); put(tone(180, 620, 1.1), 2.35, .05); put(boom(), 3.45, .30, rev=.1)
-for m in (74, 78, 81): put(bell(m, 2), 3.6 + (m-74)*.012, .10, rev=.6)
-# 2 the exchange
-chord(G, 4.5, 2.4, .12); chord(A, 6.75, 2.4, .12); arp(G, 4.5, .75, .06); arp(A, 6.75, .75, .07); put(swish(.7), 4.5, .07, -.4); put(swish(.7), 4.6, .07, .4)
+# 1 a thought: almost nothing, a low hum and the keys
+put(hum([26, 38], 4.9, 1.6), 0, .085, rev=.2); typing(.4, 27, .062, .2); put(piano(74, 3, .9), 1.95, .10, rev=.7)
+put(rise(1.15, 300, 4000), 2.3, .12); put(impact(2.2), 3.45, .30, rev=.2); put(piano(62, 3.5, .8), 3.5, .13, rev=.6); put(piano(77, 3.5, .8), 3.6, .11, rev=.7)
+# 2 the exchange: two questions on the piano
+put(hum([34, 41], 2.5, .4), 4.5, .10); put(hum([36, 43], 2.5, .4), 6.75, .11)
+for t, m, g in ((4.6, 65, .12), (5.35, 70, .10), (6.0, 69, .10), (6.75, 67, .12), (7.5, 72, .10), (8.25, 76, .11)): put(piano(m, 3, .9), t, g, rev=.65); put(piano(m - 12, 3, .9), t, g*.5, rev=.5)
 for t, n in ((5.0, 14), (5.55, 14), (6.4, 12), (6.9, 12)): typing(t, n, .036, .09)
-put(bell(81, 1.8), 8.6, .12, rev=.6); put(bell(86, 1.8), 8.72, .10, rev=.6)
-# 3 the world grows
-for i, c in enumerate((D, Bm, G)):
-    t = 9 + i*3; chord(c, t, 3.2, .12); arp(c, t, 1, .07 + .01*i, B/2 if i == 0 else B/4); beatbar(t, c, .55 + .2*i, i > 0, i > 0)
-for t, n in ((9.65, 26), (12.35, 25), (15.15, 32)): typing(t, n, .02, .05)
-for i in range(18): put(pluck([62, 64, 66, 69, 71, 74, 76, 78, 81][i % 9] + 12*(i // 9), .3), 9.3 + i*.44, .05, .6*np.sin(i*2.4), .4)  # buildings going up
-put(rise(2.6), 15.4, .20, rev=.2)
-# 4 seven thoughts: the beat drops away
-put(boom(2.6), 18, .5, rev=.25); chord(A, 18, 3.2, .11)
-for i, m in enumerate((69, 71, 73, 76, 78, 81, 85)): put(bell(m, 1.4), 18.25 + i*.12, .10, -.6 + i*.2, .6)
-put(rise(1.3, 900, 9000), 19.7, .15)
-# 5 seven episodes
-for i, c in enumerate((D, Bm, G, A, D, Bm, A)):
-    t = 21 + i*3; chord(c, t, 3.15, .12); arp(c, t, 1, .075, B/4); beatbar(t, c, 1.0); put(boom(1.0), t, .22, rev=.1); put(swish(.28), t - .05, .10)
-    put(bell(74 + [0, 2, 4, 7, 4, 2, 7][i], 1.6), t + .05, .10, rev=.6)
-for i in range(5): put(pluck(69 + [0, 2, 5, 7, 9][i], .4), 21.55 + i*.42, .13, -.5 + i*.25)
-for i in range(6): put(pluck(76 + (i % 3)*2, .25, 10), 24.4 + i*.42, .10, .3)
-for i in range(6): put(filt(pluck(57 + i % 2, .25), [500, 2500], 'band'), 27.15 + i*.375, .26, (-1)**i*.6)
-put(bell(83, 1.2), 31.0, .20, rev=.6); put(bell(88, 1.4), 31.08, .18, rev=.6)
-for k in range(4): put(bell(88 + k % 2, .5), 32.2 + k*.35, .07, .3)
-put(tone(150, 120, .9), 33.4, .05); put(bell(81, 1.4), 35.45, .15, .4, .6); put(bell(86, 1.4), 35.55, .13, .4, .6)
-for k in range(36): put(bell(86 + rng.integers(0, 9), .3), 36.3 + k*.07, .028, rng.uniform(-.8, .8), .3)
-for k in range(4): put(tone(420, 900, .5) if k % 2 == 0 else tone(900, 420, .5), 39 + k*B, .045, (-.4, .4)[k % 2])
-put(rise(1.4, 700, 8000), 40.6, .18)
-# 6 the name
-put(boom(2.6), 42, .55, rev=.25)
-for i, c in enumerate((D, G, A)): t = 42 + i*3; chord(c, t, 3.2, .14); arp(c, t, 1, .07, B/4 if i == 0 else B/2); beatbar(t, c, .9 if i == 0 else .55, i == 0, i == 0)
-for i, m in enumerate([62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86]): put(pluck(m, .4), 42.6 + i*.216, .12, .5*np.sin(i*2.3))
-typing(45.75, 11, .08, .2); typing(48.0, 21, .04, .14); chord((38, [50, 57, 62, 66, 69]), 51, 3.4, .17)
-put(boom(2.6), 51, .45, rev=.25)
-for k, m in enumerate((62, 69, 74, 78, 81, 86)): put(bell(m, 2.8, 4), 51 + k*.05, .11, (k - 2.5)*.14, .7)
-put(swish(.6), 53.4, .08)
+# 3 the world grows: the clock speeds up, 1, 2 then 4 ticks a beat, 8 at the end
+for i, c in enumerate((Dm, Bb, C)):
+    t = 9 + i*3; put(hum([c[0] - 12*(c[0] > 40), c[0] + 7], 3.2, .3), t, .12 + .03*i); chord(c, t, 3.1, .05 + .035*i); put(impact(), t, .24 + .08*i, rev=.25); put(piano(c[1][-1] + 12, 3), t, .13, rev=.6); put(piano(c[1][-3] + 12, 3), t + 1.5, .09, rev=.6)
+t = 9.0; k = 0
+while t < 17.7:
+    put(clock(k % 2 == 0), t, .10 + .14*(t - 9)/9, .25*(-1)**k, .15); t += B/(1 if t < 11.99 else 2 if t < 14.99 else 4 if t < 16.49 else 8); k += 1
+for i in range(8): t = 15 + i*B/2; put(kick(), t, .16 + .03*i, rev=.1)
+put(rise(2.75, 300, 8000), 15, .26, rev=.2); put(tone(110, 440, 5.5)[:int(2.75*SR)] * np.linspace(0, 1, int(2.75*SR))**2, 15, .06)
+# 4 everything stops (STOP below), then the hit
+put(braam(38), 18, .50, rev=.35); put(impact(3), 18, .80, rev=.35)
+for i, m in enumerate((62, 65, 69, 72, 74, 77, 81)): put(piano(m, 2.2), 18.25 + i*.12, .09, -.6 + i*.2, .7)
+put(rise(1.2, 900, 9000), 19.8, .17)
+# 5 seven episodes: piano over a beat
+for i, c in enumerate((Dm, Bb, F, C, Dm, Bb, C)):
+    t = 21 + i*3; chord(c, t, 3.15, .10); keys(c, t, 1, .13, B/2 if i < 4 else B/4); beatbar(t, c if c[0] < 40 else (29, 0), .95); put(impact(1.4), t, .26, rev=.12); put(swish(.28), t - .05, .10); put(piano([77, 74, 72, 76, 77, 74, 79][i], 2.6), t, .15, rev=.6)
+for i in range(5): put(pluck(69 + [0, 3, 5, 8, 10][i], .4), 21.55 + i*.42, .11, -.5 + i*.25)
+for i in range(6): put(pluck([74, 77, 82][i % 3], .25, 10), 24.4 + i*.42, .09, .3)
+for i in range(6): put(filt(pluck(57 + 3*(i % 2), .25), [500, 2500], 'band'), 27.15 + i*.375, .24, (-1)**i*.6)
+put(bell(79, 1.2), 31.0, .20, rev=.6); put(bell(84, 1.4), 31.08, .18, rev=.6)
+for k in range(4): put(bell(84 + 4*(k % 2), .5), 32.2 + k*.35, .07, .3)
+put(bell(81, 1.4), 35.45, .14, .4, .6); put(bell(86, 1.4), 35.55, .12, .4, .6)
+for k in range(36): put(bell(rng.choice([86, 89, 91, 94]), .3), 36.3 + k*.07, .028, rng.uniform(-.8, .8), .3)
+for k in range(4): put(tone(420, 900, .5) if k % 2 == 0 else tone(900, 420, .5), 39 + k*B, .04, (-.4, .4)[k % 2])
+put(rise(1.6, 600, 9000), 40.4, .24)
+# 6 the name: wide open, then a build, then the hit on the season's name. It ends in major: the lights come on
+put(braam(34), 42, .26, rev=.3); put(impact(3), 42, .55, rev=.3); chord(Bb, 42, 3.2, .13); keys(Bb, 42, 1, .13); put(hum([34, 41], 3.1, .1), 42, .10)
+for i, m in enumerate([62, 65, 67, 70, 72, 74, 77, 79, 82, 84, 86]): put(pluck(m, .4), 42.6 + i*.216, .10, .5*np.sin(i*2.3))
+chord(C, 45, 2.8, .13); keys(C, 45, .9, .12, B/4); put(hum([36, 43], 2.75, .2), 45, .13); typing(45.75, 11, .08, .2); put(rise(2.6, 300, 9000), 45.15, .28, rev=.2)
+for i in range(22): put(clock(i % 2 == 0), 45 + i*B/6, .08 + .006*i, .25*(-1)**i, .15)
+for i in range(7): put(kick(), 45 + i*B/2, .2 + .03*i, rev=.1)
+put(braam(38, 4.5), 48, .50, rev=.35); put(impact(3), 48, .80, rev=.35); typing(48.0, 21, .04, .14); chord(D, 48, 5.6, .15); put(hum([38, 45], 5.4, .1, 1.5), 48, .10)
+for k, m in enumerate((62, 66, 69, 74, 78)): put(piano(m, 4.5, .6), 48 + k*.02, .11, (k - 2)*.2, .6)
+put(impact(2.6), 49.8, .42, rev=.3)
+for k, m in enumerate((69, 74, 78, 81, 86)): put(piano(m, 4, .7), 49.8 + k*.05, .11, (k - 2)*.2, .7)
 # mix: the bed breathes with the kick, everything shares one room
 N = int(2 * SR); ir = rng.standard_normal((N, 2)) * np.exp(-tt(2) * 3.4)[:, None]; ir[:, 0] = filt(ir[:, 0], 5000, 'low'); ir[:, 1] = filt(ir[:, 1], 5000, 'low'); ir /= np.sqrt((ir ** 2).sum(0)); F = len(out) + N
 rv = np.fft.irfft(np.fft.rfft(wet, F, axis=0) * np.fft.rfft(ir, F, axis=0), F, axis=0)[:len(out)]
-y = (out + music * duck[:, None] + rv * .55 * duck[:, None])[:int(END * SR)]; f = int(.5 * SR); y[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
-y = np.tanh(y / np.percentile(np.abs(y), 99.7) * .8); y *= .79 / np.abs(y).max()
+y = (out + music * duck[:, None] + rv * .55 * duck[:, None])[:int(END * SR)]
+for a, b in ((17.74, 18), (47.8, 48)): i, j, n = int(a*SR), int(b*SR), int(.05*SR); y[i:j] *= np.concatenate([np.linspace(1, 0, n), np.zeros(j - i - n)])[:, None]  # STOP: a breath of silence before each big hit
+f = int(1.2 * SR); y[-f:] *= np.linspace(1, 0, f)[:, None] ** 1.5
+y = np.tanh(y / np.percentile(np.abs(y), 99.4) * .85); y *= .79 / np.abs(y).max()
 os.makedirs(here + '/build', exist_ok=True); wavfile.write(here + '/build/sound.wav', SR, (y * 32767).astype('int16'))
 print('rms by 6 s:', [round(float(np.sqrt((y[int(a*SR):int((a+6)*SR)]**2).mean())), 3) for a in range(0, 54, 6)])

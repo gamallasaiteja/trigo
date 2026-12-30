@@ -60,12 +60,18 @@ function exchange(t){
   ['What if I made','what you need,'].forEach((s,i)=>text(s,SERIF(V(25,31)),V(22,20),V(60,62)+i*V(27,34),INK,{t:t-.5-i*.55,key:.036,left:true}));
   ['and you made','what I need?'].forEach((s,i)=>text(s,ITAL(V(25,31)),V(22,20),V(126,140)+i*V(27,34),INK,{t:t-1.9-i*.5,key:.036,left:true}));
 }
+const YEARS=[[0,-10000],[1,-8000],[2,-3500],[3,-800],[3.2,-500],[4,1600],[5,1780],[6,1910],[7,1956],[8,1995],[8.6,2026]]; // the world's stage, then its year
+function year(t){ // same clock as world.py
+  const e=9.2*cl((t*30/(W0.length-1)-.03)/.84),i=Math.max(1,YEARS.findIndex(([a])=>a>=e));if(e>=8.6)return 'TODAY';
+  const [a,p]=YEARS[i-1],[b,q]=YEARS[i],y=p+(q-p)*(e-a)/(b-a),r=y<1500?Math.round(y/10)*10||10:Math.round(y);return (r<0?(-r).toLocaleString('en-US'):r)+(r<0?' BCE':' CE');
+}
 function growing(t){
   buf.set(W0[Math.max(0,Math.min(W0.length-1,Math.round(t*30)))]);
   [[V(['One trade became a market.'],['One trade','became a market.']),.5,3],[V(['The market became a city.'],['The market','became a city.']),3.2,5.8],[V(['And the city changed the world.'],['And the city','changed the world.']),6,8.7]].forEach(([ls,a,b])=>{
     if(t<a||t>b)return;const out=1-ease(cl((t-b+.2)/.2));let n=0;
     ls.forEach((s,i)=>{const L=letters(s,SERIF(25)),w=Math.round((L.w+28)*(1-(1-cl((t-a-i*.12)/.3))**3)*out),y=V(214,64)+i*36;box(0,y,w+V(10,0),36,PAGE);if(w>L.w+20)text(s,SERIF(25),V(18,14),y+25,INK,{t:t-a-.15-n*.02,key:.02,left:true});n+=s.length});
   });
+  if(t>.25){const s=year(t),w=112,x=V(W-w,0),y=V(18,26);box(x,y,w,28,INK);text(s,SANS(16),x+V(13,14),y+20,GLOW,{track:1,left:true})}
 }
 function seven(t){
   buf.fill(INK);for(let i=0;i<7;i++){const z=t-.25-i*.12;if(z>0){const x=W/2+(i-3)*V(34,32),y0=V(96,180);star(x,Math.round(y0-Math.sin(cl(z/.35)*Math.PI)*12));rays(x,y0,z,7)}}
