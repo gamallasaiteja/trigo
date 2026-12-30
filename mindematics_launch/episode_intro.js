@@ -5,7 +5,7 @@ const scene=()=>{ // drawn with the tools of launch.js
   const intro=t=>{const m=MIND[Math.max(0,Math.min(89,Math.round(t*30)))],mx=V(Math.round(130*(1-ease(cl((t-.95)/.45)))),0),my=V(0,140);buf.fill(PAGE);for(let i=0;i<m.length;i++)if(m[i])px(mx+i%m.w,my+(i/m.w|0),m[i]);
     const x=V(222,18),y=V(150,72),n=t-1.35,L=text('Mindematics',SERIF(40),x,y,INK,{t:n,key:.055,left:true})[1],k=Math.max(0,Math.min(11,Math.floor(n/.055)+1));
     if(n>-.1&&n<.75)box(x+(k?L[k-1].end:0)+2,y-27,3,31,INK);text('ORIGINALS',SANS(15),x+2,y+V(26,23),BLUE,{track:4,left:true,t:t-2,key:.02})};
-  SHOTS.length=0;SHOTS.push([0,intro]);C.out=99;C.total=100;
+  SHOTS.length=0;SHOTS.push([0,intro]);C.total=100;
   return Promise.all(Array.from({length:90},(_,i)=>load(`build/mind_i${V('w','t')}${String(i).padStart(3,'0')}.png`))).then(l=>{MIND=l});
 };
 (async()=>{

@@ -5,15 +5,15 @@ from scipy.io import wavfile
 from scipy.signal import fftconvolve
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 HERE = os.path.dirname(os.path.abspath(__file__)); BUILD = HERE + '/build'; os.makedirs(BUILD, exist_ok=True)
-SR = 48000; TOTAL = 58.5; VIG0 = 21.0; VIGD = 3.0
+SR = 48000; TOTAL = 57.0; VIG0 = 21.0; VIGD = 3.0
 def lerp(a, b, k): return a + (b - a) * k
 def ph(t, a, b): return min(1.0, max(0.0, (t - a) / (b - a)))
 
 def score():
     n = int(TOTAL * SR) + SR; out = np.zeros(n, np.float32); rng = np.random.default_rng(7)
     T = np.arange(n) / SR
-    def put(sig, t0, g=1.0, at=None):  # the score was written for a 4.5 s opening; the opening is now 7.5 s, so its middle part plays 3 s later
-        t0 = at if at is not None else t0 + 3 if 4.05 <= t0 < 42.9 else t0
+    def put(sig, t0, g=1.0, at=None):  # the score was written for a 4.5 s opening; the opening is now 9 s, so its middle part plays 4.5 s later and its end 1.5 s later
+        t0 = at if at is not None else t0 + 4.5 if 4.05 <= t0 < 42.9 else t0 + 1.5 if t0 >= 42.9 else t0
         s = int(t0 * SR); e = min(n, s + len(sig))
         if e > s: out[s:e] += sig[:e - s] * g
     def env(L, a, dcy): tt = np.arange(L) / SR; return np.minimum(1, tt / max(a, 1e-4)) * np.exp(-tt * dcy)
@@ -67,7 +67,7 @@ def score():
         put(s / max(1e-6, np.abs(s).max()), t0, g)
     A1 = 55.0
     # the thought, the exchange, the growing world: drone and accelerating clock
-    drone(0.0, 21.2, [A1, A1 * 1.5], 0.22)
+    drone(0.0, 22.7, [A1, A1 * 1.5], 0.22)
     tt_ = 4.5; iv = 0.9
     while tt_ < 17.9:
         tick(tt_, 0.12 + 0.18 * ph(tt_, 4.5, 18)); iv = lerp(0.9, 0.16, ph(tt_, 4.5, 17.5)); tt_ += iv
@@ -79,8 +79,10 @@ def score():
         L = int(2.2 * SR); tt = np.arange(L) / SR; put((sum(np.sin(2 * np.pi * f * h * tt) * np.exp(-tt * (1.6 + h * .9)) / h for h in range(1, 6)) * np.minimum(1, tt / .005)).astype(np.float32), 0, g, at=t0)
     note(4.15, 110, .16)
     for j, f in enumerate((220, 261.6, 329.6, 392, 440, 523.3, 659.3, 784)): note(5.06 + j * .125, f, .09)
-    for j in range(11): tick(0, .05, at=5.75 + j * .045)  # the name
-    for j, f in enumerate((110, 220, 277.2, 329.6, 440)): note(6.27 + j * .015, f, .1)
+    for j in range(11): tick(0, .05, at=5.68 + j * .063)  # the name
+    for j in range(23): tick(0, .035, at=7.2 + j * .036)  # its line
+    for j, f in enumerate((220, 277.2, 329.6, 440)): note(8.0 + j * .03, f, .1)
+    for j, f in enumerate((110, 220, 277.2, 329.6, 440)): note(6.4 + j * .015, f, .1)
     braam(18.0, A1, 1.0); impact(18.0, 0.9)
     # D: pulse + piano arpeggios over 7 episodes
     drone(VIG0, 42.5, [A1 * 0.75, A1 * 1.12], 0.14)
@@ -105,10 +107,10 @@ def score():
     drone(46.0, TOTAL, [A1 * 1.12, A1 * 1.68], 0.16)
     braam(48.0, A1, 1.0); impact(48.0, 1.0)
     piano(49.8, 440, 0.15, 3.5); piano(49.8, 220, 0.12, 3.5)
-    # the logo: a chord when its line is typed
-    for j, f in enumerate((220, 277.2, 329.6, 440)): piano(55.6 + j * .03, f, 0.2, 2.2)
+    # the last line: a chord with the name
+    for j, f in enumerate((220, 277.2, 329.6, 440)): piano(51.7 + j * .03, f, 0.2, 2.2)
     # typing, very quiet
-    for t0, cnt, key in ((0.4, 27, .062), (45.75, 11, .08), (48.0, 21, .04), (54.4, 23, .05)):
+    for t0, cnt, key in ((0.4, 27, .062), (45.75, 11, .08), (48.0, 21, .04), (51.6, 27, .03)):
         for i in range(cnt): tick(t0 + i * key, 0.035)
     # reverb
     from scipy.signal import fftconvolve
@@ -131,5 +133,5 @@ def score():
 # the same score, softer: how much is left of each loud part. 'dark' takes the edge off the big horns, 'swell' is how slowly they come in (s)
 SOFT = dict(braam=.4, impact=.4, riser=.3, tick=.4, whoosh=.6, dark=.12, swell=.35)
 GAIN = .7; VOL = 1.35
-VOICE = [('thought', .35, .25, .8), ('business', 48.4, 48.3, .38)]  # file in voice/, start, when the dip starts, how far the music dips
+VOICE = [('thought', .35, .25, .8), ('business', 49.9, 49.8, .38)]  # file in voice/, start, when the dip starts, how far the music dips
 score()

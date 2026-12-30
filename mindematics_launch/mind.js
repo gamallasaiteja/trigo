@@ -13,12 +13,9 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),OUT
         const l=document.createElement('canvas');l.width=w;l.height=h;l.getContext('2d').putImageData(o,0,0);return l.toDataURL('image/png').split(',')[1]}});return p};
   const ps=await Promise.all([1,2,3,4].map(open)) /* each cell takes the colour that fills most of it */,jobs=[];
   jobs.push(['mind_big',11,480,270,240,430,.5,1],['mind_big_t',11,270,480,135,664-268/.55,.55,1],['mind_small',11,160,200,80,664-60/.3,.3,1]);
-  const N=356,clock=t=>t<2.9?1.95+t*3.45/2.9:5.4+(t-2.9)*.3; // the world builds in 2.9 s, then keeps turning slowly until India faces us
+  const N=410,clock=t=>t<2.9?1.95+t*3.45/2.9:5.4+(t-2.9)*.3; // the world builds in 2.9 s, then keeps turning slowly until India faces us
   for(let i=0;i<N;i++){const n=String(i).padStart(3,'0'),t=clock(i/30);jobs.push(['mind_w'+n,t,240,270,110,-90,.25],['mind_t'+n,t,270,340,135,-90,.3])}
   const quick=t=>t<.12?1.95:t<.45?1.95+(t-.12)/.33*.6:t<1.5?2.55+(t-.45)/1.05*2.85:t<2.4?5.4+(t-1.5)/.9*2:7.4+t-2.4; // the same in 3 s, for the episode intro (episode_intro.js)
   for(let i=0;i<90;i++){const n=String(i).padStart(3,'0'),t=quick(i/30);jobs.push(['mind_iw'+n,t,240,270,110,-90,.25],['mind_it'+n,t,270,340,135,-90,.3])}
-  // the opening: from the lit bulb, the camera pulls back while the thought becomes the world (3.9 s from C.flash in launch.js)
-  const first=t=>t<.5?2.15+t*.9:t<2.6?2.6+(t-.5)/2.1*2.85:5.45+(t-2.6)*1.27,smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
-  for(let i=0;i<120;i++){const n=String(i).padStart(3,'0'),t=i/30,z=smooth(t/.75);for(const [k,w,h,s0,s1,y0,y1] of [['w',480,270,.5,.25,117,188.5],['t',270,480,.55,.36,268,345]]){const s=s0*(s1/s0)**z,y=y0+(y1-y0)*z;jobs.push([`mind_o${k}${n}`,first(t),w,h,w/2,664-y/s,s])}}
   await Promise.all(ps.map(async p=>{for(let j;j=jobs.shift();)fs.writeFileSync(OUT+j[0]+'.png',Buffer.from(await p.evaluate(a=>pixels(...a),j.slice(1)),'base64'))}));await b.close();
 })();
