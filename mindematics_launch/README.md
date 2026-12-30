@@ -6,6 +6,7 @@ Order: the thought, the wheat and pot exchange, the world growing (trade, civili
 
 - `launch.js`: the drawing. Shot times are in `C`, episode titles in `EPS`, the launch date in `DATE`, and the closing words in `finale`.
 - `sound.py`: the score of the first season trailer (same instruments and notes), re-timed to this video and made louder. Generated (numpy, scipy). Its times are written in seconds: change them with `C`.
+- `voice.py`: cleans a phone recording and cuts one take. The two cleaned lines go in `voice/` (`thought.wav`, `business.wav`), which is kept out of git because this repository is public; the videos in `out/` have no voice. `VOICE` in `sound.py` says where they go.
 - `world.py` and `iso.py`: the growing world. `iso.py` is a copy from the `claude/relaxed-hypatia-e8ljtu` branch.
 - `art.js`: the hands and the drawn things. It also uses `../mindematics_intro`.
 - To rebuild: `python3 world.py && python3 sound.py && node render.js && node render.js tall` (Playwright, ffmpeg). For stills: `node render.js 1.9,24 stills.png`.

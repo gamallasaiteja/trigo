@@ -1,6 +1,8 @@
 """Music for the launch video: the score of the first season trailer (mindematics_trailer/trailer.py on the claude/relaxed-hypatia-e8ljtu branch),
 same instruments and notes, with its moments moved to this video's times (C in launch.js). Generated, no samples, nothing to license."""
 import os, wave, numpy as np
+from scipy.io import wavfile
+from scipy.signal import fftconvolve
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 HERE = os.path.dirname(os.path.abspath(__file__)); BUILD = HERE + '/build'; os.makedirs(BUILD, exist_ok=True)
 SR = 48000; TOTAL = 54.0; VIG0 = 21.0; VIGD = 3.0
@@ -107,8 +109,15 @@ def score():
     # louder than the first trailer, for phones: raise everything and hold back only the peaks
     x = mixd * GAIN; w = int(.012 * SR); g = uniform_filter1d(minimum_filter1d(np.minimum(1, .7 / np.maximum(np.abs(x), 1e-9)), 2 * w + 1), w); e = int(TOTAL * SR); x = np.clip(x * g, -.8, .8)[:e]
     x[e - SR:] *= np.linspace(1, 0, SR)
+    for f, t0, d0, dip in VOICE:  # the voice on top, the music dips under it
+        if not os.path.exists(f'{HERE}/voice/{f}.wav'): print('no voice file:', f); continue
+        v = wavfile.read(f'{HERE}/voice/{f}.wav')[1] / 32768; i = int(t0 * SR); T_ = np.arange(e) / SR; end = t0 + len(v) / SR
+        x *= 1 - (1 - dip) * np.clip(np.minimum((T_ - d0) / .12, (end + .25 - T_) / .4), 0, 1); room = np.zeros(e); room[i:i + len(v)] = v * VOL
+        x += room + fftconvolve(room, ir)[:e] * .07
+    x = np.tanh(x / .82) * .82 if np.abs(x).max() > .82 else x
     with wave.open(BUILD + '/sound.wav', 'wb') as f:
         f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.stack([x, x], 1) * 32767).astype(np.int16).tobytes())
 
-GAIN = 2.6
+GAIN = 2.6; VOL = 1.35
+VOICE = [('thought', .35, .25, .8), ('business', 48.4, 48.3, .38)]  # file in voice/, start, when the dip starts, how far the music dips
 score()
