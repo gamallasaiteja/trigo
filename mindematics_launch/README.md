@@ -2,7 +2,7 @@
 
 `out/mindematics_season_one_launch.mp4`: 54 seconds, 1920x1080, 30 fps, stereo 48 kHz. `out/mindematics_season_one_launch_vertical.mp4` is the same video laid out for phones, 1080x1920.
 
-Order: the thought, the wheat and pot exchange, the world growing, seven thoughts, the seven episodes, then "Let's Get to Business" and the date.
+Order: the thought, the wheat and pot exchange, the world growing (trade, civilisations, money, machines, intelligence: `WORDS`), seven thoughts, the seven episodes, then "Let's Get to Business" and the date.
 
 - `launch.js`: the drawing. Shot times are in `C`, episode titles in `EPS`, the launch date in `DATE`, and the closing words in `finale`.
 - `sound.py`: the score of the first season trailer (same instruments and notes), re-timed to this video and made louder. Generated (numpy, scipy). Its times are written in seconds: change them with `C`.

@@ -68,7 +68,8 @@ def score():
     tt_ = 4.5; iv = 0.9
     while tt_ < 17.9:
         tick(tt_, 0.12 + 0.18 * ph(tt_, 4.5, 18)); iv = lerp(0.9, 0.16, ph(tt_, 4.5, 17.5)); tt_ += iv
-    for t0, k in zip((3.45, 6.75, 9.0, 12.0, 15.0), (1, 1.189, 1.335, 1.498, 1.782)): impact(t0, 0.35); piano(t0, 220.0 * k, 0.12)
+    impact(3.45, 0.35); piano(3.45, 220.0, 0.12); piano(6.75, 261.6, 0.10)
+    for t0, k in zip((9.3, 11.0, 12.6, 14.0, 15.8), (1, 1.189, 1.335, 1.498, 1.782)): impact(t0, 0.35); piano(t0, 220.0 * k, 0.12)  # WORDS in launch.js
     riser(15.0, 18.0, 0.35)
     braam(18.0, A1, 1.0); impact(18.0, 0.9)
     # D: pulse + piano arpeggios over 7 episodes
@@ -104,7 +105,7 @@ def score():
     mixd = out + wet * 0.35
     mixd /= np.abs(mixd).max()
     # louder than the first trailer, for phones: raise everything and hold back only the peaks
-    x = mixd * GAIN; w = int(.012 * SR); g = uniform_filter1d(minimum_filter1d(np.minimum(1, .8 / np.maximum(np.abs(x), 1e-9)), 2 * w + 1), w); e = int(TOTAL * SR); x = (x * g)[:e]
+    x = mixd * GAIN; w = int(.012 * SR); g = uniform_filter1d(minimum_filter1d(np.minimum(1, .7 / np.maximum(np.abs(x), 1e-9)), 2 * w + 1), w); e = int(TOTAL * SR); x = np.clip(x * g, -.8, .8)[:e]
     x[e - SR:] *= np.linspace(1, 0, SR)
     with wave.open(BUILD + '/sound.wav', 'wb') as f:
         f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.stack([x, x], 1) * 32767).astype(np.int16).tobytes())

@@ -60,6 +60,7 @@ function exchange(t){
   ['What if I made','what you need,'].forEach((s,i)=>text(s,SERIF(V(25,31)),V(22,20),V(60,62)+i*V(27,34),INK,{t:t-.5-i*.55,key:.036,left:true}));
   ['and you made','what I need?'].forEach((s,i)=>text(s,ITAL(V(25,31)),V(22,20),V(126,140)+i*V(27,34),INK,{t:t-1.9-i*.5,key:.036,left:true}));
 }
+const WORDS=[['TRADE.',.3],['CIVILISATIONS.',2],['MONEY.',3.6],['MACHINES.',5],['INTELLIGENCE.',6.8]]; // times from the start of the shot; sound.py puts a hit on each
 const YEARS=[[0,-10000],[1,-8000],[2,-3500],[3,-800],[3.2,-500],[4,1600],[5,1780],[6,1910],[7,1956],[8,1995],[8.6,2026]]; // the world's stage, then its year
 function year(t){ // same clock as world.py
   const e=9.2*cl((t*30/(W0.length-1)-.03)/.84),i=Math.max(1,YEARS.findIndex(([a])=>a>=e));if(e>=8.6)return 'TODAY';
@@ -67,10 +68,12 @@ function year(t){ // same clock as world.py
 }
 function growing(t){
   buf.set(W0[Math.max(0,Math.min(W0.length-1,Math.round(t*30)))]);
-  [[V(['One trade became a market.'],['One trade','became a market.']),.5,3],[V(['The market became a city.'],['The market','became a city.']),3.2,5.8],[V(['And the city changed the world.'],['And the city','changed the world.']),6,8.7]].forEach(([ls,a,b])=>{
-    if(t<a||t>b)return;const out=1-ease(cl((t-b+.2)/.2));let n=0;
-    ls.forEach((s,i)=>{const L=letters(s,SERIF(25)),w=Math.round((L.w+28)*(1-(1-cl((t-a-i*.12)/.3))**3)*out),y=V(214,64)+i*36;box(0,y,w+V(10,0),36,PAGE);if(w>L.w+20)text(s,SERIF(25),V(18,14),y+25,INK,{t:t-a-.15-n*.02,key:.02,left:true});n+=s.length});
-  });
+  const k=WORDS.findLastIndex(([,a])=>t>=a);if(k>=0){ // one word on each hit of the music, over a dimmed world
+    const [s,a]=WORDS[k],b=WORDS[k+1]?.[1]??8.8,u=t-a,on=Math.min(cl(u/.1),cl((b-.1-u-a)/.2)),d=1-.42*on;
+    for(let i=0;i<buf.length;i++){const c=buf[i];buf[i]=(255<<24|((c>>16&255)*d)<<16|((c>>8&255)*d)<<8|(c&255)*d)>>>0}
+    let z=V(52,46);while(letters(s,SANS(z),V(4,2)).w>W-V(48,28))z--;
+    if(u<b-a-.12){const y=Math.round(H*V(.5,.46)+z*.36);text(s,SANS(z),W/2+2,y+2,INK,{track:V(4,2)});text(s,SANS(z),W/2,y,u<.1?GLOW:HOT,{track:V(4,2)})}
+  }
   if(t>.25){const s=year(t),w=112,x=V(W-w,0),y=V(18,26);box(x,y,w,28,INK);text(s,SANS(16),x+V(13,14),y+20,GLOW,{track:1,left:true})}
 }
 function seven(t){
