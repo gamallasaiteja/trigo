@@ -98,7 +98,7 @@ const VIG=[
  t=>{const hx=V(130,70),hy=V(H,440),rx=V(350,200),ry=V(H+4,430);if(TALL)box(0,ry-2,W,H,rgb(233,223,202));smallHead(hx,hy,true);stamp(P.robotbig,rx,ry,1); // mind and machine
    const n=Math.floor(t/beat),u=(t%beat)/beat,e=ease(cl(u*1.25)),p=n%2?1-e:e,[a,b]=[[hx,hy-86],[rx,ry-124]];rays(hx,hy-71,n%2?t%beat-.6:t%beat,12);
    for(let k=8;k>=0;k--){const q=n%2?Math.min(1,p+k*.022):Math.max(0,p-k*.022),x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*42;k?box(x,y,k<5?3:2,k<5?3:2,GOLD):star(Math.round(x),Math.round(y))}if(!(n%2))rays(rx,ry-109,t%beat-.6,20)}];
-const SPLIT=[['It All Began','With a Thought'],['The Things','We Want'],['The Battle for','Your Attention'],['The Moment','We Say Yes'],['The Promise'],['Where Did All','the Money Go?'],['The Mind','Behind the Machine']];
+const SPLIT=[['It All Began','With a Thought'],['The Things','We Want'],['The Battle for','Your Attention'],['The Moment','We Say Yes'],['The Promise'],['Where Did All','the Money Go?'],['The Mind Behind','the Machine']];
 const LOOK=[[PAGE,INK,SOFT],[SKY,INK,BLUE2],[SKY2,INK,BLUE2],[INK,PAGE,GLOW],[SKY2,INK,BLUE2],[INK,PAGE,GLOW],[PAGE,INK,SOFT]];
 function episode(i,t){const [bg,fg,no]=LOOK[i];buf.fill(bg);VIG[i](t);text('EPISODE '+(i+1),SANS(13),W/2,V(34,58),no,{track:3});let n=0;for(const [k,s] of V([EPS[i]],SPLIT[i]).entries()){text(s,SERIF(V(33,letters(s,SERIF(34)).w>244?31:34)),W/2,V(68,96)+k*38,fg,{t:t-.08-n*.016,key:.016});n+=s.length}}
 function finale(t){ // the intro again, faster, then the season's name
