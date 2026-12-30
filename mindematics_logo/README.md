@@ -6,6 +6,8 @@ A thought in the mind (the bulb) rises out of the head and builds a world. SVG f
 - `profile`: simplified, for YouTube, Instagram and other round pictures.
 - `mark-one-colour`: for print in one ink, on white.
 
+- `animation.mp4` and `animation-vertical.mp4`: the logo building itself, 7 seconds, with sound. `animation.html` is the same thing for web pages: silent, repeats, and stays still for people who turn motion off. `render.js` makes the videos from it.
+
 The globe faces India (coastline: Natural Earth, public domain).
 
 Colours: navy `#021E35`, cream `#FBF5EA`, blue `#3B82CE`, green `#6DAA44`, yellow `#FFD45C`, red `#D8483F`. The name is set in Newsreader SemiBold (Open Font License), drawn as shapes, so no font is needed.
