@@ -12,7 +12,8 @@ def ph(t, a, b): return min(1.0, max(0.0, (t - a) / (b - a)))
 def score():
     n = int(TOTAL * SR) + SR; out = np.zeros(n, np.float32); rng = np.random.default_rng(7)
     T = np.arange(n) / SR
-    def put(sig, t0, g=1.0):
+    def put(sig, t0, g=1.0, at=None):  # the score was written for a 4.5 s opening; the opening is now 7.5 s, so its middle part plays 3 s later
+        t0 = at if at is not None else t0 + 3 if 4.05 <= t0 < 42.9 else t0
         s = int(t0 * SR); e = min(n, s + len(sig))
         if e > s: out[s:e] += sig[:e - s] * g
     def env(L, a, dcy): tt = np.arange(L) / SR; return np.minimum(1, tt / max(a, 1e-4)) * np.exp(-tt * dcy)
@@ -66,13 +67,18 @@ def score():
         put(s / max(1e-6, np.abs(s).max()), t0, g)
     A1 = 55.0
     # the thought, the exchange, the growing world: drone and accelerating clock
-    drone(0.0, 18.2, [A1, A1 * 1.5], 0.22)
+    drone(0.0, 21.2, [A1, A1 * 1.5], 0.22)
     tt_ = 4.5; iv = 0.9
     while tt_ < 17.9:
         tick(tt_, 0.12 + 0.18 * ph(tt_, 4.5, 18)); iv = lerp(0.9, 0.16, ph(tt_, 4.5, 17.5)); tt_ += iv
     impact(3.45, 0.35); piano(3.45, 220.0, 0.12); piano(6.75, 261.6, 0.10)
     for t0, k in zip((9.3, 11.0, 12.6, 14.0, 15.8), (1, 1.189, 1.335, 1.498, 1.782)): impact(t0, 0.35); piano(t0, 220.0 * k, 0.12)  # WORDS in launch.js
     riser(15.0, 18.0, 0.35)
+    # the opening: a note as the globe appears and one for each building
+    def note(t0, f, g):
+        L = int(2.2 * SR); tt = np.arange(L) / SR; put((sum(np.sin(2 * np.pi * f * h * tt) * np.exp(-tt * (1.6 + h * .9)) / h for h in range(1, 6)) * np.minimum(1, tt / .005)).astype(np.float32), 0, g, at=t0)
+    note(4.15, 110, .16)
+    for j, f in enumerate((220, 261.6, 329.6, 392, 440, 523.3, 659.3, 784)): note(5.06 + j * .125, f, .09)
     braam(18.0, A1, 1.0); impact(18.0, 0.9)
     # D: pulse + piano arpeggios over 7 episodes
     drone(VIG0, 42.5, [A1 * 0.75, A1 * 1.12], 0.14)
@@ -88,10 +94,10 @@ def score():
             put((np.sin(2 * np.pi * ch[0] / 4 * tt) * np.exp(-tt * 10)).astype(np.float32), t0 + j * bt, 0.35)
     # the globe and the name: questions pulse, then riser
     riser(39.5, 42.0, 0.35); impact(42.0, 0.9); braam(42.0, A1 * 0.75, 0.8)
-    drone(42.0, 48.1, [A1, A1 * 1.19], 0.18)
-    tt_ = 43.5
+    drone(42.0, 45.1, [A1, A1 * 1.19], 0.18)
+    tt_ = 45.5
     while tt_ < 47.9: tick(tt_, 0.15); tt_ += lerp(0.5, 0.12, ph(tt_, 43.5, 48))
-    for j in range(8): piano(44.8 + j * 0.4, [261.6, 329.6, 392, 523.3][j % 4], 0.12)
+    for j in range(1, 8): piano(44.8 + j * 0.4, [261.6, 329.6, 392, 523.3][j % 4], 0.12)
     riser(45.4, 48.0, 0.55)
     # let's get to business, and the date
     drone(46.0, TOTAL, [A1 * 1.12, A1 * 1.68], 0.16)

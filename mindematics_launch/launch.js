@@ -1,7 +1,7 @@
 // Season one launch video on a 480x270 grid. shot(t) draws the picture at t seconds. It reuses the drawing code of ../mindematics_intro.
 // #tall in the address draws the same video on 270x480 for phones: V(wide,tall) picks a value for each.
 // A bar of music is 3 s. sound.py and world.py read these times.
-const C={type:.4,key:.062,burst:2.35,head:3.45,flash:3.6,hands:4.5,world:[9,18],seven:18,eps:21,ep:3,end:42,out:53.4,total:54};
+const C={type:.4,key:.062,burst:2.35,head:3.45,flash:3.6,hands:7.5,world:[12,21],seven:21,eps:24,ep:3,end:45,out:53.4,total:54};
 const DATE='JANUARY 17';
 const V=(a,b)=>TALL?b:a;
 const EPS=['It All Began With a Thought','The Things We Want','The Battle for Your Attention','The Moment We Say Yes','The Promise','Where Did All the Money Go?','The Mind Behind the Machine'];
@@ -42,18 +42,18 @@ function stamp(o,x,y,z=1,flip=false,c=0){if(z<=.03)return;x=Math.round(x);y=Math
 const star=(x,y)=>{for(let p=-3;p<=3;p++)for(let q=-3;q<=3;q++){const d=Math.abs(p)+Math.abs(q);if(d<5)px(x+p,y+q,d<2?HOT:d<4?GLOW:GOLD)}};
 const rays=(x,y,u,r0=14)=>{if(u<0||u>.4)return;const r=r0+u*24;for(let k=0;k<12;k++)for(let e=0;e<4;e+=.5)px(x+Math.cos(k*Math.PI/6)*(r+e),y+Math.sin(k*Math.PI/6)*(r+e),GLOW)};
 const pops=(x,y,u,c=HOT)=>{if(u<0||u>.35)return;for(let k=0;k<12;k++){const e=8+u*70;box(x+Math.cos(k*.5236)*e,y+Math.sin(k*.5236)*e,2,2,k%2?c:GLOW)}};
-let big=[],small,hand,MIND,W0=[],P={};
+let big=[],small,hand,MIND,RISE,W0=[],P={};
 const smallHead=(x,y,flip)=>{for(const [a,b,c] of small)px(x+(flip&&!(Math.abs(a)<27&&b<27)?-a:a),y-71+b,c)}; // x is the bulb, which sits 71 above y; the M in it is never mirrored
 
 function opening(t){
-  buf.fill(PAGE);const lines=V([['It all began with a thought.',145]],[['It all began',96],['with a thought.',134]]),bx=0,by=0;
+  buf.fill(PAGE);if(t>=C.flash){const m=RISE[Math.min(RISE.length-1,Math.round((t-C.flash)*30))];for(let i=0;i<m.length;i++)if(m[i])buf[i]=m[i];if(t<C.flash+.25)rays(W/2,V(117,268),t-C.flash,V(42,46));return} // the thought becomes the world
+  const lines=V([['It all began with a thought.',145]],[['It all began',96],['with a thought.',134]]),bx=0,by=0;
   let n=0;const set=lines.map(([s,y])=>{const L=letters(s,SERIF(34)),o={s,y,L,n,X:Math.round(W/2-L.w/2)};n+=s.length;return o}),z=set.at(-1),dot=[z.X+(z.L.at(-1).end+z.L.at(-2).end)/2,z.y-3];
   const gone=cl((t-C.burst)/.5);
   for(const {s,y,L,n,X} of set)if(!gone)text(s,SERIF(34),W/2,y,INK,{t:t-C.type-n*C.key,key:C.key,caret:!TALL||n>0||t<C.type+s.length*C.key-.25});
   else L.forEach((l,i)=>{for(const [a,b] of l){const r=rand(a*3.1+b*7.7+i);if(r>gone)px(X+a,y+b-gone*r*30,INK)}});
   const u=(t-C.burst)/(C.head-C.burst);
   if(u>0)for(let i=0;i<big.length;i++){const [x,y,c]=big[i],p=cl((u-rand(i)*.4)/.6);if(!p)continue;const e=ease(p),m=Math.sin(e*Math.PI);px(dot[0]+(x-bx-dot[0])*e+(rand(i+.3)-.5)*190*m,dot[1]+(y-by-dot[1])*e+(rand(i+.7)-.5)*150*m,c)}
-  if(t>C.flash)for(const d of [0,.32])rays(W/2,V(117,268),t-C.flash-d,V(42,46));
 }
 function exchange(t){
   buf.fill(PAGE);const e=1-(1-cl(t/1.3))**3,lay=(d,dx,dy)=>{for(let i=0;i<SW*SH;i++)if(d[i])px(i%SW+dx-V(0,207),(i/SW|0)-V(30,-180)+dy,d[i])};
@@ -123,7 +123,7 @@ function finale(t){ // the logo builds itself (mind.js), then the season's name
   if(t>5.6)text('SEASON ONE',SANS(13),V(225,21),V(195,104),SOFT,{track:3,left:true});
   if(t>7.8)text(DATE,SANS(16),x+1,y+V(27,23),INK,{track:3,left:true});
 }
-const SHOTS=[[0,opening],[C.hands,exchange],[C.world[0],growing],[C.seven,seven],...EPS.map((_,i)=>[C.eps+i*C.ep,t=>episode(i,t)]),[C.end,finale]];
+const SHOTS=[[0,opening],[C.hands,exchange],[C.world[0],growing],[C.seven,seven],...EPS.map((_,i)=>[C.eps+i*C.ep,t=>episode(i,t)]),[C.end,t=>finale(t+3)]]; // the world is already built when the ending starts
 g.canvas.width=W;g.canvas.height=H;
 const sheet=()=>{const c=document.createElement('canvas');c.width=W*K;c.height=H*K;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return x},main=sheet(),prev=sheet(),low1=g.canvas;
 const draw=(i,t,x)=>{ // one shot, at full size: pixels first, then its words
@@ -148,6 +148,7 @@ const ready2=(async()=>{
   await ready;ox=0;await Promise.all([SERIF(34),ITAL(27),SANS(13)].map(f=>document.fonts.load(f,'Mind')));
   const cells=(d,x0=0,y0=0)=>{const l=[];for(let i=0;i<d.length;i++)if(d[i])l.push([i%d.w-x0,(i/d.w|0)-y0,d[i]]);return l};
   big=cells(await load(V('build/mind_big.png','build/mind_big_t.png')));small=cells(await load('build/mind_small.png'),80,60);hand=await Promise.all(HANDS.map(load));
+  RISE=await Promise.all(Array.from({length:120},(_,i)=>load(`build/mind_o${V('w','t')}${String(i).padStart(3,'0')}.png`)));
   MIND=await Promise.all(Array.from({length:356},(_,i)=>load(`build/mind_${V('w','t')}${String(i).padStart(3,'0')}.png`)));
   const D=DRAWN,S={shop:[D[3],.86],boat:[D[8],.72],factory:[D[4],.74],bank:[D[1],.86],robot:[D[7],.86],house:[EXTRA.house,.8],shoes:[EXTRA.shoes,.8],pencil:[D[5],.62],phone:[EXTRA.phone,.68],book:[D[10],.62],people:[D[9],.7],coinbig:[EXTRA.coin,.85],mega:[D[2],.66],shopbig:[D[3],1.3],coin:[EXTRA.coin,.24],coinside:[EXTRA.coinside,.24],ship:[D[8],1.0],parcel:[EXTRA.parcel,.42],bankbig:[D[1],1.25],robotbig:[D[7],1.35]};
   for(const k in S)P[k]=await sprite(...S[k]);P.cloud=await sprite(EXTRA.cloud,.5,false);
