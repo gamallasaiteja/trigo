@@ -6,6 +6,6 @@ const {chromium}=require('playwright'),{spawn}=require('child_process'),path=req
     for(let i=0;i<times.length;i+=3)for(const s of await Promise.all(times.slice(i,i+3).map(async(t,k)=>{await pages[k].evaluate(t=>draw(t),t);return pages[k].screenshot({type:'png'})})))f.stdin.write(s);
     f.stdin.end();await done};
   if(pick)await make(800,900,pick,['-vf','tile=5x'+Math.ceil(pick.length/5)+':padding=6','-frames:v',1,process.argv[3]]);
-  else{const t=Array.from({length:8*FPS},(_,i)=>i/FPS),v=['-i',process.argv[2],'-vf','scale=in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','medium','-crf',16,'-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart'];
+  else{const t=Array.from({length:9*FPS},(_,i)=>i/FPS),v=['-i',process.argv[2],'-vf','scale=in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p','-c:v','libx264','-preset','medium','-crf',16,'-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart'];
     await Promise.all([make(1920,1080,t,[...v,here('animation.mp4')]),make(1080,1920,t,[...v,here('animation-vertical.mp4')])])}
   await b.close()})();
