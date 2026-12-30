@@ -48,10 +48,10 @@ def score():
         L = int(0.8 * SR); tt = np.arange(L) / SR; nz = rng.standard_normal(L).astype(np.float32)
         s = lp(nz, 0.15) * np.sin(np.pi * tt / tt[-1]) ** 2
         put(s, t0 - 0.4, g * SOFT['whoosh'])
-    def tick(t0, g=0.25):
+    def tick(t0, g=0.25, at=None):
         L = int(0.05 * SR); nz = rng.standard_normal(L).astype(np.float32); s = (nz - lp(nz, 0.3)) * np.exp(-np.arange(L) / SR * 90)
         s += np.sin(2 * np.pi * 2400 * np.arange(L) / SR) * np.exp(-np.arange(L) / SR * 120) * 0.6
-        put(s.astype(np.float32), t0, g * SOFT['tick'])
+        put(s.astype(np.float32), t0, g * SOFT['tick'], at=at)
     def piano(t0, f, g=0.22, dur=3.5):
         L = int(dur * SR); tt = np.arange(L) / SR
         s = sum(np.sin(2 * np.pi * f * h * tt) * np.exp(-tt * (1.2 + h * 0.9)) / h for h in range(1, 7))
@@ -79,6 +79,8 @@ def score():
         L = int(2.2 * SR); tt = np.arange(L) / SR; put((sum(np.sin(2 * np.pi * f * h * tt) * np.exp(-tt * (1.6 + h * .9)) / h for h in range(1, 6)) * np.minimum(1, tt / .005)).astype(np.float32), 0, g, at=t0)
     note(4.15, 110, .16)
     for j, f in enumerate((220, 261.6, 329.6, 392, 440, 523.3, 659.3, 784)): note(5.06 + j * .125, f, .09)
+    for j in range(11): tick(0, .05, at=5.75 + j * .045)  # the name
+    for j, f in enumerate((110, 220, 277.2, 329.6, 440)): note(6.27 + j * .015, f, .1)
     braam(18.0, A1, 1.0); impact(18.0, 0.9)
     # D: pulse + piano arpeggios over 7 episodes
     drone(VIG0, 42.5, [A1 * 0.75, A1 * 1.12], 0.14)

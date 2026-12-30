@@ -1,7 +1,7 @@
 // Season one launch video on a 480x270 grid. shot(t) draws the picture at t seconds. It reuses the drawing code of ../mindematics_intro.
 // #tall in the address draws the same video on 270x480 for phones: V(wide,tall) picks a value for each.
 // A bar of music is 3 s. sound.py and world.py read these times.
-const C={type:.4,key:.062,burst:2.35,head:3.45,flash:3.6,hands:7.5,world:[12,21],seven:21,eps:24,ep:3,end:45,out:53.4,total:54};
+const C={type:.4,key:.062,burst:2.35,head:3.45,flash:3.6,name:5.75,hands:7.5,world:[12,21],seven:21,eps:24,ep:3,end:45,out:53.4,total:54};
 const DATE='JANUARY 17';
 const V=(a,b)=>TALL?b:a;
 const EPS=['It All Began With a Thought','The Things We Want','The Battle for Your Attention','The Moment We Say Yes','The Promise','Where Did All the Money Go?','The Mind Behind the Machine'];
@@ -46,7 +46,9 @@ let big=[],small,hand,MIND,RISE,W0=[],P={};
 const smallHead=(x,y,flip)=>{for(const [a,b,c] of small)px(x+(flip&&!(Math.abs(a)<27&&b<27)?-a:a),y-71+b,c)}; // x is the bulb, which sits 71 above y; the M in it is never mirrored
 
 function opening(t){
-  buf.fill(PAGE);if(t>=C.flash){const m=RISE[Math.min(RISE.length-1,Math.round((t-C.flash)*30))];for(let i=0;i<m.length;i++)if(m[i])buf[i]=m[i];if(t<C.flash+.25)rays(W/2,V(117,268),t-C.flash,V(42,46));return} // the thought becomes the world
+  buf.fill(PAGE);if(t>=C.flash){const m=RISE[Math.min(RISE.length-1,Math.round((t-C.flash)*30))],dx=V(Math.round(-130*ease(cl((t-5.2)/.6))),0);for(let i=0;i<m.length;i++)if(m[i])px(i%W+dx,i/W|0,m[i]);if(t<C.flash+.25)rays(W/2,V(117,268),t-C.flash,V(42,46));
+    const x=V(222,18),y=V(150,46),n=t-C.name,L=text('Mindematics',SERIF(40),x,y,INK,{t:n,key:.045,left:true})[1],k=Math.max(0,Math.min(11,Math.floor(n/.045)+1));
+    if(n>-.1&&n<.6)box(x+(k?L[k-1].end:0)+2,y-27,3,31,INK);text('ORIGINALS',SANS(15),x+2,y+V(26,21),BLUE,{track:4,left:true,t:n-.5,key:.015});return} // the thought becomes the world, then the name
   const lines=V([['It all began with a thought.',145]],[['It all began',96],['with a thought.',134]]),bx=0,by=0;
   let n=0;const set=lines.map(([s,y])=>{const L=letters(s,SERIF(34)),o={s,y,L,n,X:Math.round(W/2-L.w/2)};n+=s.length;return o}),z=set.at(-1),dot=[z.X+(z.L.at(-1).end+z.L.at(-2).end)/2,z.y-3];
   const gone=cl((t-C.burst)/.5);
@@ -106,7 +108,7 @@ const VIG=[
  t=>{const gy=V(252,430),cx=W/2;box(0,gy-2,W,H-gy+2,rgb(16,46,74)); // coins pour out and fall away
    for(let k=0;k<V(64,72);k++){const u=t-.25-k*.042;if(u<0)continue;const a=(rand(k+.2)-.5)*V(330,210),x=cx+a*u,y=gy-102-(V(150,190)+rand(k+.6)*V(90,120))*u+230*u*u;if(y<H+10)stamp(rand(k)<.5?P.coin:P.coinside,x,y,1)}
    stamp(P.bankbig,cx,gy,1+.05*Math.max(0,1-(t%.375)/.1));},
- t=>{const hx=V(130,70),hy=V(H-28,440),rx=V(350,200),ry=V(H+4,430);if(TALL)box(0,ry-2,W,H,rgb(222,232,242));smallHead(hx,hy,true);stamp(P.robotbig,rx,ry,1); // mind and machine
+ t=>{const hx=V(350,200),hy=V(H-28,440),rx=V(130,66),ry=V(H+4,430);if(TALL)box(0,ry-2,W,H,rgb(222,232,242));smallHead(hx,hy);stamp(P.robotbig,rx,ry,1); // mind and machine
    const n=Math.floor(t/beat),u=(t%beat)/beat,e=ease(cl(u*1.25)),p=n%2?1-e:e,[a,b]=[[hx,hy-86],[rx,ry-124]];rays(hx,hy-71,n%2?t%beat-.6:t%beat,26);
    for(let k=8;k>=0;k--){const q=n%2?Math.min(1,p+k*.022):Math.max(0,p-k*.022),x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*42;k?box(x,y,k<5?3:2,k<5?3:2,GOLD):star(Math.round(x),Math.round(y))}if(!(n%2))rays(rx,ry-109,t%beat-.6,20)}];
 const SPLIT=[['It All Began','With a Thought'],['The Things','We Want'],['The Battle for','Your Attention'],['The Moment','We Say Yes'],['The Promise'],['Where Did All','the Money Go?'],['The Mind Behind','the Machine']];
