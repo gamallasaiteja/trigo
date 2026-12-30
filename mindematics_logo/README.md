@@ -6,4 +6,6 @@ A thought in the mind (the bulb) rises through a tube and builds a world. SVG fi
 - `profile`: simplified, for YouTube, Instagram and other round pictures.
 - `mark-one-colour`: for print in one ink, on white.
 
+The globe faces India (coastline: Natural Earth, public domain).
+
 Colours: navy `#021E35`, cream `#FBF5EA`, blue `#3B82CE`, green `#6DAA44`, yellow `#FFD45C`, red `#D8483F`. The name is set in Newsreader SemiBold (Open Font License), drawn as shapes, so no font is needed.
