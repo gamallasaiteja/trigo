@@ -98,9 +98,9 @@ def score():
     braam(48.0, A1, 1.0); impact(48.0, 1.0)
     piano(49.8, 440, 0.15, 3.5); piano(49.8, 220, 0.12, 3.5)
     # the logo: a chord when its line is typed
-    for j, f in enumerate((220, 277.2, 329.6, 440)): piano(56.85 + j * .03, f, 0.2, 2.2)
+    for j, f in enumerate((220, 277.2, 329.6, 440)): piano(55.6 + j * .03, f, 0.2, 2.2)
     # typing, very quiet
-    for t0, cnt, key in ((0.4, 27, .062), (45.75, 11, .08), (48.0, 21, .04), (55.55, 23, .05)):
+    for t0, cnt, key in ((0.4, 27, .062), (45.75, 11, .08), (48.0, 21, .04), (54.4, 23, .05)):
         for i in range(cnt): tick(t0 + i * key, 0.035)
     # reverb
     from scipy.signal import fftconvolve

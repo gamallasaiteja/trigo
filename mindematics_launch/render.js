@@ -1,6 +1,6 @@
 // node render.js [tall] [time,time...] [file]  tall: 1080x1920 for phones.  With times: stills only. Without: the whole video (run world.py and sound.py first).
 const tall=process.argv[2]==='tall';if(tall)process.argv.splice(2,1);const GW=tall?270:480,GH=tall?480:270,K=tall||process.argv[2]?4:8; // K: size of one pixel block. The wide video is drawn in 4K and also saved in 1080p
-const {chromium}=require('playwright'),{spawn}=require('child_process'),path=require('path'),fs=require('fs'),http=require('http'),FPS=30,LOGO=[6,4.5],ROOT=path.join(__dirname,'..'),WORKERS=4;
+const {chromium}=require('playwright'),{spawn}=require('child_process'),path=require('path'),fs=require('fs'),http=require('http'),FPS=30,LOGO=[7.15,4.5],ROOT=path.join(__dirname,'..'),WORKERS=4;
 (async()=>{
   const type={'.html':'text/html','.js':'text/javascript','.png':'image/png'},srv=http.createServer((q,r)=>{const f=path.join(ROOT,path.normalize(decodeURI(q.url.split('?')[0])));fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':type[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0,'127.0.0.1');
   await new Promise(r=>srv.on('listening',r));const b=await chromium.launch(),url=`http://127.0.0.1:${srv.address().port}/mindematics_launch/launch.html#render${tall?'tall':''}-k${K}`;

@@ -42,18 +42,18 @@ function stamp(o,x,y,z=1,flip=false,c=0){if(z<=.03)return;x=Math.round(x);y=Math
 const star=(x,y)=>{for(let p=-3;p<=3;p++)for(let q=-3;q<=3;q++){const d=Math.abs(p)+Math.abs(q);if(d<5)px(x+p,y+q,d<2?HOT:d<4?GLOW:GOLD)}};
 const rays=(x,y,u,r0=14)=>{if(u<0||u>.4)return;const r=r0+u*24;for(let k=0;k<12;k++)for(let e=0;e<4;e+=.5)px(x+Math.cos(k*Math.PI/6)*(r+e),y+Math.sin(k*Math.PI/6)*(r+e),GLOW)};
 const pops=(x,y,u,c=HOT)=>{if(u<0||u>.35)return;for(let k=0;k<12;k++){const e=8+u*70;box(x+Math.cos(k*.5236)*e,y+Math.sin(k*.5236)*e,2,2,k%2?c:GLOW)}};
-let big=[],small,hand,W0=[],P={};
-const smallHead=(x,y,flip)=>{for(const [a,b,c] of small)px(x+(flip?CX-a:a-CX),y+b-SH,c)}; // x is the bulb, which sits 71 above y
+let big=[],small,hand,MIND,W0=[],P={};
+const smallHead=(x,y,flip)=>{for(const [a,b,c] of small)px(x+(flip&&!(Math.abs(a)<27&&b<27)?-a:a),y-71+b,c)}; // x is the bulb, which sits 71 above y; the M in it is never mirrored
 
 function opening(t){
-  buf.fill(PAGE);const lines=V([['It all began with a thought.',145]],[['It all began',96],['with a thought.',134]]),bx=V(87,201),by=V(28,-152);
+  buf.fill(PAGE);const lines=V([['It all began with a thought.',145]],[['It all began',96],['with a thought.',134]]),bx=0,by=0;
   let n=0;const set=lines.map(([s,y])=>{const L=letters(s,SERIF(34)),o={s,y,L,n,X:Math.round(W/2-L.w/2)};n+=s.length;return o}),z=set.at(-1),dot=[z.X+(z.L.at(-1).end+z.L.at(-2).end)/2,z.y-3];
   const gone=cl((t-C.burst)/.5);
   for(const {s,y,L,n,X} of set)if(!gone)text(s,SERIF(34),W/2,y,INK,{t:t-C.type-n*C.key,key:C.key,caret:!TALL||n>0||t<C.type+s.length*C.key-.25});
   else L.forEach((l,i)=>{for(const [a,b] of l){const r=rand(a*3.1+b*7.7+i);if(r>gone)px(X+a,y+b-gone*r*30,INK)}});
   const u=(t-C.burst)/(C.head-C.burst);
   if(u>0)for(let i=0;i<big.length;i++){const [x,y,c]=big[i],p=cl((u-rand(i)*.4)/.6);if(!p)continue;const e=ease(p),m=Math.sin(e*Math.PI);px(dot[0]+(x-bx-dot[0])*e+(rand(i+.3)-.5)*190*m,dot[1]+(y-by-dot[1])*e+(rand(i+.7)-.5)*150*m,c)}
-  if(t>C.flash)for(const d of [0,.32])rays(336-bx,120-by,t-C.flash-d,24);
+  if(t>C.flash)for(const d of [0,.32])rays(W/2,V(117,268),t-C.flash-d,V(42,46));
 }
 function exchange(t){
   buf.fill(PAGE);const e=1-(1-cl(t/1.3))**3,lay=(d,dx,dy)=>{for(let i=0;i<SW*SH;i++)if(d[i])px(i%SW+dx-V(0,207),(i/SW|0)-V(30,-180)+dy,d[i])};
@@ -87,14 +87,14 @@ const VIG=[
  t=>{const GR=rgb(109,170,68),GD=rgb(78,130,54),at=V([[52,238],[150,238],[250,238],[346,238],[430,238]],[[72,250],[196,250],[72,350],[196,350],[135,450]]); // history: from a stall to a robot
    for(const y of V([238],[250,350,450])){box(0,y-2,W,V(34,12),GR);box(0,y-2,W,3,GD)}
    ['shop','boat','factory','bank','robot'].forEach((k,i)=>{const u=t-.25-i*.42,[x,y]=at[i];if(u>0&&u<.3)star(x,Math.round(y-158+120*(u/.3)**2));const z=back((u-.3)/.35);stamp(P[k],x,y,z*V(1,.84));pops(x,y-23,u-.3)})},
- t=>{const hx=V(150,94),hy=V(H,440),bx=V(304,172),by=V(150,236);smallHead(hx,hy); // a mind, and the things it wants, one after another
+ t=>{const hx=V(120,94),hy=V(H-28,440),bx=V(304,172),by=V(150,236);smallHead(hx,hy); // a mind, and the things it wants, one after another
    const w=back((t-.2)/.4),y=Math.round(Math.sin(t*3)*2);V([[198,190,4],[214,178,7]],[[128,326,4],[140,306,7]]).forEach(([x,b,r],i)=>{if(t>.1+i*.08){disc(x,b+y,r+1,NAVY);disc(x,b+y,r,WHITE)}});
    for(let j=-52;j<=52;j++)for(let i=-78;i<=78;i++){const q=(i/77/w)**2+(j/50/w)**2;if(q<1.0)px(bx+i,by+y+j,q>.945?NAVY:WHITE)}
-   const k=Math.floor((t-.4)/.42);if(t>.4){const u=(t-.4)%.42;stamp(P[['house','shoes','pencil','phone','book','people','coinbig'][k%7]],bx,by+28+y,back(u/.2));}rays(hx,hy-71,t%.42,12)},
- t=>{const hx=W/2,hy=V(H,430);smallHead(hx,hy); // everything shouting at once
+   const k=Math.floor((t-.4)/.42);if(t>.4){const u=(t-.4)%.42;stamp(P[['house','shoes','pencil','phone','book','people','coinbig'][k%7]],bx,by+28+y,back(u/.2));}rays(hx,hy-71,t%.42,26)},
+ t=>{const hx=W/2,hy=V(H-28,436);// everything shouting at once
    V([[74,152,0],[50,208,0],[84,262,0],[406,152,1],[430,208,1],[396,262,1]],[[58,248,0],[40,318,0],[42,400,0],[212,248,1],[230,318,1],[228,400,1]]).forEach(([x,y,f],i)=>{const u=t-.15-i*.13;if(u<0)return;const hit=(t+i*.19)%.375,s=back(u/.3)*(1+.12*Math.max(0,1-hit/.12));stamp(P.mega,x+(f?-1:1)*Math.round(3*Math.max(0,1-hit/.1)),y,s,!!f);
      if(TALL&&y>300)return;for(let k=0;k<3;k++){const r=((t*1.6+k/3+i*.17)%1),d=36+r*V(70,46),cx=x+(f?-1:1)*8,cy=y-30,a0=Math.atan2(hy-80-cy,hx-cx);if(r<.8)for(let a=-.42;a<=.42;a+=.018)box(cx+Math.cos(a0+a)*d,cy+Math.sin(a0+a)*d,2,2,r<.45?WHITE:SKY2)}});
-   if(t%.375<.19)[[-1,-1],[0,-1],[1,-1]].forEach(([a,b])=>{for(let i=0;i<9;i++)box(hx+a*(20+i*.8)*1.6,hy-110+b*(4+i)+Math.abs(a)*12,2,2,RED)})},
+   smallHead(hx,hy);if(t%.375<.19)[[-1,-1],[0,-1],[1,-1]].forEach(([a,b])=>{for(let i=0;i<9;i++)box(hx+a*(20+i*.8)*1.6,hy-110+b*(4+i)+Math.abs(a)*12,2,2,RED)})},
  t=>{const go=1.0,on=t>go,u=t-go,sx=V(300,146),sy=V(250,430),ix=V(276,122),x0=V(70,-16),x1=V(20,-24); // the pause, then yes
    box(0,sy-2,W,H-sy+2,rgb(16,46,74));const b=on?Math.sin(cl(u/.3)*Math.PI)*.1:0;stamp(P.shopbig,sx,sy,1+b);
    const p=cl((t-.2)/.8);if(p<1&&t>.2)stamp(P.coin,x0+(ix-x0)*p,sy-32-Math.sin(p*Math.PI)*105,1);
@@ -106,14 +106,15 @@ const VIG=[
  t=>{const gy=V(252,430),cx=W/2;box(0,gy-2,W,H-gy+2,rgb(16,46,74)); // coins pour out and fall away
    for(let k=0;k<V(64,72);k++){const u=t-.25-k*.042;if(u<0)continue;const a=(rand(k+.2)-.5)*V(330,210),x=cx+a*u,y=gy-102-(V(150,190)+rand(k+.6)*V(90,120))*u+230*u*u;if(y<H+10)stamp(rand(k)<.5?P.coin:P.coinside,x,y,1)}
    stamp(P.bankbig,cx,gy,1+.05*Math.max(0,1-(t%.375)/.1));},
- t=>{const hx=V(130,70),hy=V(H,440),rx=V(350,200),ry=V(H+4,430);if(TALL)box(0,ry-2,W,H,rgb(222,232,242));smallHead(hx,hy,true);stamp(P.robotbig,rx,ry,1); // mind and machine
-   const n=Math.floor(t/beat),u=(t%beat)/beat,e=ease(cl(u*1.25)),p=n%2?1-e:e,[a,b]=[[hx,hy-86],[rx,ry-124]];rays(hx,hy-71,n%2?t%beat-.6:t%beat,12);
+ t=>{const hx=V(130,70),hy=V(H-28,440),rx=V(350,200),ry=V(H+4,430);if(TALL)box(0,ry-2,W,H,rgb(222,232,242));smallHead(hx,hy,true);stamp(P.robotbig,rx,ry,1); // mind and machine
+   const n=Math.floor(t/beat),u=(t%beat)/beat,e=ease(cl(u*1.25)),p=n%2?1-e:e,[a,b]=[[hx,hy-86],[rx,ry-124]];rays(hx,hy-71,n%2?t%beat-.6:t%beat,26);
    for(let k=8;k>=0;k--){const q=n%2?Math.min(1,p+k*.022):Math.max(0,p-k*.022),x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*42;k?box(x,y,k<5?3:2,k<5?3:2,GOLD):star(Math.round(x),Math.round(y))}if(!(n%2))rays(rx,ry-109,t%beat-.6,20)}];
 const SPLIT=[['It All Began','With a Thought'],['The Things','We Want'],['The Battle for','Your Attention'],['The Moment','We Say Yes'],['The Promise'],['Where Did All','the Money Go?'],['The Mind Behind','the Machine']];
 const LOOK=[[PAGE,INK,SOFT],[SKY,INK,BLUE2],[SKY2,INK,BLUE2],[INK,PAGE,GLOW],[SKY2,INK,BLUE2],[INK,PAGE,GLOW],[PAGE,INK,SOFT]];
 function episode(i,t){const [bg,fg,no]=LOOK[i];buf.fill(bg);VIG[i](t);text('EPISODE '+(i+1),SANS(13),W/2,V(34,58),no,{track:3});let n=0;for(const [k,s] of V([EPS[i]],SPLIT[i]).entries()){text(s,SERIF(V(33,letters(s,SERIF(34)).w>244?31:34)),W/2,V(68,96)+k*38,fg,{t:t-.08-n*.016,key:.016});n+=s.length}}
-function finale(t){ // the intro again, faster, then the season's name
-  T.out=T.type=T.sub=99;T.end=100;const a=3.2,u=t<2.9?a+(8.7-a)*t/2.9:8.7+t-2.9;frame(u);const s=t-6,n=u-9.55,NX=V(222,18),NY=V(138,60); // the name types itself, as in the intro
+function finale(t){ // the logo builds itself (mind.js), then the season's name
+  const m=MIND[Math.max(0,Math.min(MIND.length-1,Math.round(t*30)))],mx=V(Math.round(130*(1-ease(cl((t-2.95)/.85)))),0),my=V(0,140);buf.fill(PAGE);for(let i=0;i<m.length;i++)if(m[i])px(mx+i%m.w,my+(i/m.w|0),m[i]);
+  const s=t-6,n=t-3.75,NX=V(222,18),NY=V(138,60); // the name types itself, as in the intro
   const nl=text('Mindematics',SERIF(40),NX,NY,INK,{t:n,key:.08,left:true})[1],nn=Math.max(0,Math.min(11,Math.floor(n/.08)+1));
   if(n>-.1&&(n<.88||n%.7<.35&&n<1.1))box(NX+(nn?nl[nn-1].end:0)+2,NY-27,3,31,INK);
   text('ORIGINALS',SANS(15),NX+2,NY+V(26,21),SOFT,{track:4,left:true,t:n-1.1,key:.04});
@@ -145,10 +146,9 @@ const EXTRA={
  cloud:'<path fill="#fff" d="M-60 0q0 -22 24 -22q8 -26 34 -20q22 -10 30 14q28 0 28 28z"/>'};
 const ready2=(async()=>{
   await ready;ox=0;await Promise.all([SERIF(34),ITAL(27),SANS(13)].map(f=>document.fonts.load(f,'Mind')));
-  const s=await load(SCENES[0]);for(let i=0;i<s.length;i++)if(s[i])big.push([i%SW,i/SW|0,s[i]]);
-  small=head.filter(([x,y])=>y>=203).map(([x,y,c])=>[x,y,Math.abs(x-CX)<3&&y<216?NAVY:c]);for(let y=205;y<217;y++)for(let x=CX-2;x<=CX+2;x++)small.push([x,y,NAVY]);hand=await Promise.all(HANDS.map(load));
-  if(TALL){const [B,S2]=await Promise.all(NECKS.map(load)),more=(d,y0,y1,l)=>{for(let y=y0;y<y1;y++)for(let x=0;x<SW;x++)if(d[y*SW+x])l.push([x,y,d[y*SW+x]])};
-    big=big.filter(([,y])=>y<270);more(B,270,340,big);small=small.filter(([,y])=>y<270);more(S2,270,390,small);head=head.filter(([,y])=>y<270);more(S2,270,390,head)}
+  const cells=(d,x0=0,y0=0)=>{const l=[];for(let i=0;i<d.length;i++)if(d[i])l.push([i%d.w-x0,(i/d.w|0)-y0,d[i]]);return l};
+  big=cells(await load(V('build/mind_big.png','build/mind_big_t.png')));small=cells(await load('build/mind_small.png'),80,60);hand=await Promise.all(HANDS.map(load));
+  MIND=await Promise.all(Array.from({length:356},(_,i)=>load(`build/mind_${V('w','t')}${String(i).padStart(3,'0')}.png`)));
   const D=DRAWN,S={shop:[D[3],.86],boat:[D[8],.72],factory:[D[4],.74],bank:[D[1],.86],robot:[D[7],.86],house:[EXTRA.house,.8],shoes:[EXTRA.shoes,.8],pencil:[D[5],.62],phone:[EXTRA.phone,.68],book:[D[10],.62],people:[D[9],.7],coinbig:[EXTRA.coin,.85],mega:[D[2],.66],shopbig:[D[3],1.3],coin:[EXTRA.coin,.24],coinside:[EXTRA.coinside,.24],ship:[D[8],1.0],parcel:[EXTRA.parcel,.42],bankbig:[D[1],1.25],robotbig:[D[7],1.35]};
   for(const k in S)P[k]=await sprite(...S[k]);P.cloud=await sprite(EXTRA.cloud,.5,false);
   const n=Math.round((C.world[1]-C.world[0])*30)+12;W0=await Promise.all(Array.from({length:n},(_,i)=>load(`build/${V('w','t')}${String(i).padStart(3,'0')}.png`)));
