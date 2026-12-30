@@ -6,7 +6,7 @@ A thought in the mind (the bulb) rises out of the head and builds a world. SVG f
 - `profile`: simplified, for YouTube, Instagram and other round pictures.
 - `mark-one-colour`: for print in one ink, on white.
 
-- `animation.mp4` and `animation-vertical.mp4`: the logo building itself, 7 seconds, with sound. `animation.html` is the same thing for web pages: silent, repeats, and stays still for people who turn motion off. `render.js` makes the videos from it.
+- `animation.mp4` and `animation-vertical.mp4`: the logo building itself, 8 seconds, with sound: the globe turns until India faces us, and the plane flies round it. `animation.html` is the same thing for web pages: silent, repeats, and stays still for people who turn motion off. `render.js` makes the videos from it.
 
 The globe faces India (coastline: Natural Earth, public domain).
 
