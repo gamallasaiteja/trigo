@@ -28,29 +28,29 @@ def score():
                 for h in range(1, 26):
                     dec = 0.5 + h * 0.18
                     s += (np.sin(2 * np.pi * (fr + det) * h * tt) / h ** 1.05 * np.exp(-tt * dec)).astype(np.float32)
-        s *= np.minimum(1, tt / 0.03)
-        put(s / np.abs(s).max(), t0, g)
+        s *= np.minimum(1, tt / SOFT['swell']) ** 1.5
+        put(lp((s / np.abs(s).max()).astype(np.float32), SOFT['dark']), t0, g * SOFT['braam'])
     def impact(t0, g=1.0):
         L = int(3.0 * SR); tt = np.arange(L) / SR
         fr = 30 + 60 * np.exp(-tt * 8); ph_ = 2 * np.pi * np.cumsum(fr) / SR
         sub = np.sin(ph_) * np.exp(-tt * 1.6)
         nz = lp(rng.standard_normal(L).astype(np.float32), 0.08) * np.exp(-tt * 9) * 2.5
-        put((sub + nz).astype(np.float32), t0, g)
+        put((sub * np.minimum(1, tt / .02) + nz * .4).astype(np.float32), t0, g * SOFT['impact'])
     def riser(t0, t1, g=0.5):
         L = int((t1 - t0) * SR); tt = np.arange(L) / SR; u = tt / tt[-1]
         nz = rng.standard_normal(L).astype(np.float32)
         bright = nz - lp(nz, 0.02 + 0.3 * float(1))  # high-passed
         tone = np.sin(2 * np.pi * np.cumsum(180 + 900 * u ** 2) / SR)
         s = (bright * 0.5 + tone * 0.25) * u ** 2.2
-        put(s.astype(np.float32), t0, g)
+        put(s.astype(np.float32), t0, g * SOFT['riser'])
     def whoosh(t0, g=0.35):
         L = int(0.8 * SR); tt = np.arange(L) / SR; nz = rng.standard_normal(L).astype(np.float32)
         s = lp(nz, 0.15) * np.sin(np.pi * tt / tt[-1]) ** 2
-        put(s, t0 - 0.4, g)
+        put(s, t0 - 0.4, g * SOFT['whoosh'])
     def tick(t0, g=0.25):
         L = int(0.05 * SR); nz = rng.standard_normal(L).astype(np.float32); s = (nz - lp(nz, 0.3)) * np.exp(-np.arange(L) / SR * 90)
         s += np.sin(2 * np.pi * 2400 * np.arange(L) / SR) * np.exp(-np.arange(L) / SR * 120) * 0.6
-        put(s.astype(np.float32), t0, g)
+        put(s.astype(np.float32), t0, g * SOFT['tick'])
     def piano(t0, f, g=0.22, dur=3.5):
         L = int(dur * SR); tt = np.arange(L) / SR
         s = sum(np.sin(2 * np.pi * f * h * tt) * np.exp(-tt * (1.2 + h * 0.9)) / h for h in range(1, 7))
@@ -120,6 +120,8 @@ def score():
     with wave.open(BUILD + '/sound.wav', 'wb') as f:
         f.setnchannels(2); f.setsampwidth(2); f.setframerate(SR); f.writeframes((np.stack([x, x], 1) * 32767).astype(np.int16).tobytes())
 
-GAIN = 2.6; VOL = 1.35
+# the same score, softer: how much is left of each loud part. 'dark' takes the edge off the big horns, 'swell' is how slowly they come in (s)
+SOFT = dict(braam=.4, impact=.4, riser=.3, tick=.4, whoosh=.6, dark=.12, swell=.35)
+GAIN = .7; VOL = 1.35
 VOICE = [('thought', .35, .25, .8), ('business', 48.4, 48.3, .38)]  # file in voice/, start, when the dip starts, how far the music dips
 score()

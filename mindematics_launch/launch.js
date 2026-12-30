@@ -10,18 +10,20 @@ const PAL=['#1D2D50','#6C7A88','#FFE38A','#F2C14E','#FFE9A8','#ffffff','#D3DCE6'
 const px=(x,y,c)=>{x=Math.round(x);y=Math.round(y);if(x>=0&&y>=0&&x<W&&y<H)buf[y*W+x]=c},box=(x,y,w,h,c)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)px(Math.round(x)+i,Math.round(y)+j,c)};
 const disc=(x,y,r,c)=>{for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+r*.6)px(Math.round(x)+i,Math.round(y)+j,c)};
 
+// The pictures are pixels; the words are drawn smooth on top of them, at K times the grid (K = 4 is 1080p, 8 is 4K).
+const K=+(location.hash.match(/k(\d)/)||[0,4])[1],css=c=>`rgb(${c&255},${c>>8&255},${c>>16&255})`;let words2=[]; // the words of the current shot
 // text: each letter as a list of cells, typed in from t0 when key is given
 const glyph={};
 function letters(s,font,track=0){
   const id=s+font+track;if(glyph[id])return glyph[id];
   const c=document.createElement('canvas');c.width=520;c.height=90;const x=c.getContext('2d',{willReadFrequently:true});x.font=font;let p=6;
-  const o=[...s].map((ch,i)=>{p=6+x.measureText(s.slice(0,i+1)).width-x.measureText(ch).width+track*i;x.clearRect(0,0,520,90);x.fillText(ch,Math.round(p),60);const d=x.getImageData(0,0,520,90).data,l=[];for(let k=0;k<520*90;k++)if(d[k*4+3]>118)l.push([k%520-6,(k/520|0)-60]);p=6+x.measureText(s.slice(0,i+1)).width+track*(i+1);l.end=p-6;return l});
+  const o=[...s].map((ch,i)=>{p=6+x.measureText(s.slice(0,i+1)).width-x.measureText(ch).width+track*i;x.clearRect(0,0,520,90);x.fillText(ch,Math.round(p),60);const d=x.getImageData(0,0,520,90).data,l=[];for(let k=0;k<520*90;k++)if(d[k*4+3]>118)l.push([k%520-6,(k/520|0)-60]);p=6+x.measureText(s.slice(0,i+1)).width+track*(i+1);l.end=p-6;l.at=x.measureText(s.slice(0,i+1)).width-x.measureText(ch).width+track*i;return l});
   o.w=p-6-track;return glyph[id]=o;
 }
 const SERIF=n=>`600 ${n}px Newsreader`,ITAL=n=>`italic 600 ${n}px Newsreader`,SANS=n=>`700 ${n}px Figtree`;
 function text(s,font,x,y,c,{t=1e9,key=0,track=0,left=false,caret=false}={}){
   const L=letters(s,font,track),X=Math.round(left?x:x-L.w/2),n=key?Math.max(0,Math.min(L.length,Math.floor(t/key)+1)):t>=0?L.length:0;
-  for(let i=0;i<n;i++)for(const [a,b] of L[i])px(X+a,y+b,c);
+  if(n)words2.push([s,font,X,y,css(c===PAGE?WHITE:c),L,n]);
   if(caret&&t>-.3&&t<L.length*key+.25)box(X+(n?L[n-1].end:0)+1,y-22,2,25,c);
   return [X,L];
 }
@@ -104,27 +106,35 @@ const VIG=[
  t=>{const gy=V(252,430),cx=W/2;box(0,gy-2,W,H-gy+2,rgb(16,46,74)); // coins pour out and fall away
    for(let k=0;k<V(64,72);k++){const u=t-.25-k*.042;if(u<0)continue;const a=(rand(k+.2)-.5)*V(330,210),x=cx+a*u,y=gy-102-(V(150,190)+rand(k+.6)*V(90,120))*u+230*u*u;if(y<H+10)stamp(rand(k)<.5?P.coin:P.coinside,x,y,1)}
    stamp(P.bankbig,cx,gy,1+.05*Math.max(0,1-(t%.375)/.1));},
- t=>{const hx=V(130,70),hy=V(H,440),rx=V(350,200),ry=V(H+4,430);if(TALL)box(0,ry-2,W,H,rgb(233,223,202));smallHead(hx,hy,true);stamp(P.robotbig,rx,ry,1); // mind and machine
+ t=>{const hx=V(130,70),hy=V(H,440),rx=V(350,200),ry=V(H+4,430);if(TALL)box(0,ry-2,W,H,rgb(222,232,242));smallHead(hx,hy,true);stamp(P.robotbig,rx,ry,1); // mind and machine
    const n=Math.floor(t/beat),u=(t%beat)/beat,e=ease(cl(u*1.25)),p=n%2?1-e:e,[a,b]=[[hx,hy-86],[rx,ry-124]];rays(hx,hy-71,n%2?t%beat-.6:t%beat,12);
    for(let k=8;k>=0;k--){const q=n%2?Math.min(1,p+k*.022):Math.max(0,p-k*.022),x=a[0]+(b[0]-a[0])*q,y=a[1]+(b[1]-a[1])*q-Math.sin(q*Math.PI)*42;k?box(x,y,k<5?3:2,k<5?3:2,GOLD):star(Math.round(x),Math.round(y))}if(!(n%2))rays(rx,ry-109,t%beat-.6,20)}];
 const SPLIT=[['It All Began','With a Thought'],['The Things','We Want'],['The Battle for','Your Attention'],['The Moment','We Say Yes'],['The Promise'],['Where Did All','the Money Go?'],['The Mind Behind','the Machine']];
 const LOOK=[[PAGE,INK,SOFT],[SKY,INK,BLUE2],[SKY2,INK,BLUE2],[INK,PAGE,GLOW],[SKY2,INK,BLUE2],[INK,PAGE,GLOW],[PAGE,INK,SOFT]];
 function episode(i,t){const [bg,fg,no]=LOOK[i];buf.fill(bg);VIG[i](t);text('EPISODE '+(i+1),SANS(13),W/2,V(34,58),no,{track:3});let n=0;for(const [k,s] of V([EPS[i]],SPLIT[i]).entries()){text(s,SERIF(V(33,letters(s,SERIF(34)).w>244?31:34)),W/2,V(68,96)+k*38,fg,{t:t-.08-n*.016,key:.016});n+=s.length}}
 function finale(t){ // the intro again, faster, then the season's name
-  T.out=99;T.end=100;const a=3.2,u=t<2.9?a+(8.7-a)*t/2.9:8.7+t-2.9;frame(u);const s=t-6;
+  T.out=T.type=T.sub=99;T.end=100;const a=3.2,u=t<2.9?a+(8.7-a)*t/2.9:8.7+t-2.9;frame(u);const s=t-6,n=u-9.55,NX=V(222,18),NY=V(138,60); // the name types itself, as in the intro
+  const nl=text('Mindematics',SERIF(40),NX,NY,INK,{t:n,key:.08,left:true})[1],nn=Math.max(0,Math.min(11,Math.floor(n/.08)+1));
+  if(n>-.1&&(n<.88||n%.7<.35&&n<1.1))box(NX+(nn?nl[nn-1].end:0)+2,NY-27,3,31,INK);
+  text('ORIGINALS',SANS(15),NX+2,NY+V(26,21),SOFT,{track:4,left:true,t:n-1.1,key:.04});
   const x=V(224,20),y=V(221,130);
   if(s>0){text("Let’s Get to",ITAL(27),x,y,INK,{t:s,key:.04,left:true});text('Business',ITAL(27),x+letters("Let’s Get to ",ITAL(27)).w,y,INK,{t:s-.5,key:.04,left:true})}
   if(t>5.6)text('SEASON ONE',SANS(13),V(225,21),V(195,104),SOFT,{track:3,left:true});
   if(t>7.8)text(DATE,SANS(16),x+1,y+V(27,23),INK,{track:3,left:true});
 }
 const SHOTS=[[0,opening],[C.hands,exchange],[C.world[0],growing],[C.seven,seven],...EPS.map((_,i)=>[C.eps+i*C.ep,t=>episode(i,t)]),[C.end,finale]];
-const draw=(i,t)=>{ox=0;SHOTS[i][1](t-SHOTS[i][0]);if(SHOTS[i][1]===finale)for(let k=0;k<buf.length;k++)if(buf[k]===PAGE)buf[k]=WHITE}; // the ending is on white
+g.canvas.width=W;g.canvas.height=H;
+const sheet=()=>{const c=document.createElement('canvas');c.width=W*K;c.height=H*K;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return x},main=sheet(),prev=sheet(),low1=g.canvas;
+const draw=(i,t,x)=>{ // one shot, at full size: pixels first, then its words
+  ox=0;words2=[];SHOTS[i][1](t-SHOTS[i][0]);for(let k=0;k<buf.length;k++)if(buf[k]===PAGE)buf[k]=WHITE; // pages are white
+  g.putImageData(img,0,0);x.setTransform(1,0,0,1,0,0);x.drawImage(low1,0,0,W*K,H*K);x.setTransform(K,0,0,K,0,0);
+  for(const [s,f,X,y,c,L,n] of words2){x.font=f;x.fillStyle=c;for(let k=0;k<n;k++)x.fillText(s[k],X+L[k].at,y)}
+};
 function shot(t){
   let i=SHOTS.length-1;while(SHOTS[i][0]>t+1e-6)i--;const u=(t-SHOTS[i][0])/.27;
-  if(i&&u<1){draw(i-1,t);const old=buf.slice();draw(i,t);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(rand((x>>3)+(y>>3)*61+i*.37)>u*1.02)buf[y*W+x]=old[y*W+x]} // blocks swap one picture for the next
-  else draw(i,t);
-  const o=cl((t-C.out)/(C.total-C.out-.1));if(o)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(rand((x>>2)+(y>>2)*120+.9)<o*1.01)buf[y*W+x]=WHITE;
-  g.putImageData(img,0,0);
+  if(i&&u<1){draw(i-1,t,prev);draw(i,t,main);main.save();main.beginPath();for(let y=0;y<H;y+=8)for(let x=0;x<W;x+=8)if(rand((x>>3)+(y>>3)*61+i*.37)>u*1.02)main.rect(x,y,8,8);main.clip();main.setTransform(1,0,0,1,0,0);main.drawImage(prev.canvas,0,0);main.restore()} // blocks swap one picture for the next
+  else draw(i,t,main);
+  const o=cl((t-C.out)/(C.total-C.out-.1));if(o){main.fillStyle='#fff';for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4)if(rand((x>>2)+(y>>2)*120+.9)<o*1.01)main.fillRect(x,y,4,4)}
 }
 const EXTRA={
  house:'<path fill="var(--leaf)" d="M-62 8a17 24 0 0 1 24-34a17 24 0 0 1 10 34z"/><rect x="-32" y="-44" width="64" height="52" fill="#fff"/><rect x="18" y="-44" width="14" height="52" fill="var(--cream)"/><path fill="var(--red)" d="M-42 -42L0 -80L42 -42z"/><path fill="var(--red2)" d="M0 -80L42 -42H22z"/><rect x="-8" y="-24" width="17" height="32" fill="var(--blue)"/><rect x="-26" y="-32" width="12" height="13" fill="var(--fire)"/>',
