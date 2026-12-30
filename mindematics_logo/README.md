@@ -3,7 +3,11 @@
 A thought in the mind (the bulb, whose filament is an M, traced from a real bulb) rises out of the head and builds a world. SVG files scale to any size; PNG files are 2400 px (the profile picture is 1024 px) with a transparent background.
 
 - `logo`: mark and name side by side. `logo-stacked`: name underneath. `mark`: no name. Add `-dark` for dark backgrounds.
-- `logo-tagline`: name and "It began with a thought." underneath. Use it only where there is room to read it. `animation-tagline.mp4` and `animation-vertical-tagline.mp4` type it out (10.5 seconds; `animation.html#tagline` on web pages).
+- With a line underneath, only where there is room to read it:
+  - `logo-tagline`: Mindematics. "Thoughts into reality."
+  - `logo-ventures`: Mindematics Ventures. "Ideas into business."
+  - `logo-originals`: Mindematics Originals. "Knowledge into stories."
+  - `animation-tagline`, `animation-originals` and their `-vertical-` versions type the line out (10.5 seconds). On web pages: `animation.html#tagline`, `#ventures` or `#originals`.
 - `profile`: simplified, for YouTube, Instagram and other round pictures.
 - `mark-one-colour`: for print in one ink, on white.
 
