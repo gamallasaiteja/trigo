@@ -118,12 +118,12 @@ function finale(t){ // the intro again, faster, then the season's name
   if(t>7.8)text(DATE,SANS(16),x+1,y+V(27,23),INK,{track:3,left:true});
 }
 const SHOTS=[[0,opening],[C.hands,exchange],[C.world[0],growing],[C.seven,seven],...EPS.map((_,i)=>[C.eps+i*C.ep,t=>episode(i,t)]),[C.end,finale]];
-const draw=(i,t)=>{ox=0;SHOTS[i][1](t-SHOTS[i][0])};
+const draw=(i,t)=>{ox=0;SHOTS[i][1](t-SHOTS[i][0]);if(SHOTS[i][1]===finale)for(let k=0;k<buf.length;k++)if(buf[k]===PAGE)buf[k]=WHITE}; // the ending is on white
 function shot(t){
   let i=SHOTS.length-1;while(SHOTS[i][0]>t+1e-6)i--;const u=(t-SHOTS[i][0])/.27;
   if(i&&u<1){draw(i-1,t);const old=buf.slice();draw(i,t);for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(rand((x>>3)+(y>>3)*61+i*.37)>u*1.02)buf[y*W+x]=old[y*W+x]} // blocks swap one picture for the next
   else draw(i,t);
-  const o=cl((t-C.out)/(C.total-C.out-.1));if(o)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(rand((x>>2)+(y>>2)*120+.9)<o*1.01)buf[y*W+x]=INK;
+  const o=cl((t-C.out)/(C.total-C.out-.1));if(o)for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(rand((x>>2)+(y>>2)*120+.9)<o*1.01)buf[y*W+x]=WHITE;
   g.putImageData(img,0,0);
 }
 const EXTRA={

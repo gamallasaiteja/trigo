@@ -1,11 +1,11 @@
 """Music for the launch video: the score of the first season trailer (mindematics_trailer/trailer.py on the claude/relaxed-hypatia-e8ljtu branch),
 same instruments and notes, with its moments moved to this video's times (C in launch.js). Generated, no samples, nothing to license."""
-import os, wave, numpy as np
+import sys, os, wave, numpy as np
 from scipy.io import wavfile
 from scipy.signal import fftconvolve
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
 HERE = os.path.dirname(os.path.abspath(__file__)); BUILD = HERE + '/build'; os.makedirs(BUILD, exist_ok=True)
-SR = 48000; TOTAL = 54.0; VIG0 = 21.0; VIGD = 3.0
+SR = 48000; TOTAL = 58.5; VIG0 = 21.0; VIGD = 3.0
 def lerp(a, b, k): return a + (b - a) * k
 def ph(t, a, b): return min(1.0, max(0.0, (t - a) / (b - a)))
 
@@ -97,8 +97,10 @@ def score():
     drone(46.0, TOTAL, [A1 * 1.12, A1 * 1.68], 0.16)
     braam(48.0, A1, 1.0); impact(48.0, 1.0)
     piano(49.8, 440, 0.15, 3.5); piano(49.8, 220, 0.12, 3.5)
+    # the logo: a chord when its line is typed
+    for j, f in enumerate((220, 277.2, 329.6, 440)): piano(56.85 + j * .03, f, 0.2, 2.2)
     # typing, very quiet
-    for t0, cnt, key in ((0.4, 27, .062), (45.75, 11, .08), (48.0, 21, .04)):
+    for t0, cnt, key in ((0.4, 27, .062), (45.75, 11, .08), (48.0, 21, .04), (55.55, 23, .05)):
         for i in range(cnt): tick(t0 + i * key, 0.035)
     # reverb
     from scipy.signal import fftconvolve
@@ -109,7 +111,7 @@ def score():
     # louder than the first trailer, for phones: raise everything and hold back only the peaks
     x = mixd * GAIN; w = int(.012 * SR); g = uniform_filter1d(minimum_filter1d(np.minimum(1, .7 / np.maximum(np.abs(x), 1e-9)), 2 * w + 1), w); e = int(TOTAL * SR); x = np.clip(x * g, -.8, .8)[:e]
     x[e - SR:] *= np.linspace(1, 0, SR)
-    for f, t0, d0, dip in VOICE:  # the voice on top, the music dips under it
+    for f, t0, d0, dip in ([] if 'novoice' in sys.argv else VOICE):  # the voice on top, the music dips under it
         if not os.path.exists(f'{HERE}/voice/{f}.wav'): print('no voice file:', f); continue
         v = wavfile.read(f'{HERE}/voice/{f}.wav')[1] / 32768; i = int(t0 * SR); T_ = np.arange(e) / SR; end = t0 + len(v) / SR
         x *= 1 - (1 - dip) * np.clip(np.minimum((T_ - d0) / .12, (end + .25 - T_) / .4), 0, 1); room = np.zeros(e); room[i:i + len(v)] = v * VOL
