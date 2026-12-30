@@ -1,6 +1,6 @@
 # Mindematics logo
 
-A thought in the mind (the bulb) rises through a tube and builds a world. SVG files scale to any size; PNG files are 2400 px (the profile picture is 1024 px) with a transparent background.
+A thought in the mind (the bulb) rises out of the head and builds a world. SVG files scale to any size; PNG files are 2400 px (the profile picture is 1024 px) with a transparent background.
 
 - `logo`: mark and name side by side. `logo-stacked`: name underneath. `mark`: no name. Add `-dark` for dark backgrounds.
 - `profile`: simplified, for YouTube, Instagram and other round pictures.
