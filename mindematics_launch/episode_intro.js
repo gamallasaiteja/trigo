@@ -1,19 +1,15 @@
-// node episode_intro.js [tall] [time,time... file]   the 3 second intro for the start of every episode: 4K and 1080p wide, or 1080x1920. Run mind.js and episode_intro.py first.
-const tall=process.argv[2]==='tall';if(tall)process.argv.splice(2,1);
-const {chromium}=require('playwright'),{spawn}=require('child_process'),path=require('path'),fs=require('fs'),http=require('http'),ROOT=path.join(__dirname,'..'),pick=process.argv[2],K=tall||pick?4:8,FPS=30;
-const scene=()=>{ // drawn with the tools of launch.js
-  const intro=t=>{const m=MIND[Math.max(0,Math.min(89,Math.round(t*30)))],mx=V(Math.round(130*(1-ease(cl((t-.95)/.45)))),0),my=V(0,140);buf.fill(PAGE);for(let i=0;i<m.length;i++)if(m[i])px(mx+i%m.w,my+(i/m.w|0),m[i]);
-    const x=V(222,18),y=V(150,72),n=t-1.35,L=text('Mindematics',SERIF(40),x,y,INK,{t:n,key:.055,left:true})[1],k=Math.max(0,Math.min(11,Math.floor(n/.055)+1));
-    if(n>-.1&&n<.75)box(x+(k?L[k-1].end:0)+2,y-27,3,31,INK);text('ORIGINALS',SANS(15),x+2,y+V(26,23),BLUE,{track:4,left:true,t:t-2,key:.02})};
-  SHOTS.length=0;SHOTS.push([0,intro]);C.total=100;
-  return Promise.all(Array.from({length:90},(_,i)=>load(`build/mind_i${V('w','t')}${String(i).padStart(3,'0')}.png`))).then(l=>{MIND=l});
-};
-(async()=>{
-  const type={'.html':'text/html','.js':'text/javascript','.png':'image/png'},srv=http.createServer((q,r)=>{const f=path.join(ROOT,path.normalize(decodeURI(q.url.split('?')[0])));fs.readFile(f,(e,d)=>{r.writeHead(e?404:200,{'content-type':type[path.extname(f)]||'application/octet-stream'});r.end(d)})}).listen(0,'127.0.0.1');
-  await new Promise(r=>srv.on('listening',r));const b=await chromium.launch(),p=await b.newPage();p.on('pageerror',e=>{console.error(e);process.exitCode=1});
-  await p.goto(`http://127.0.0.1:${srv.address().port}/mindematics_launch/launch.html#render${tall?'tall':''}-k${K}`);await p.evaluate(()=>ready2);await p.evaluate(scene);
-  const ts=pick?pick.split(',').map(Number):Array.from({length:90},(_,i)=>i/FPS),o=n=>path.join(__dirname,n),enc=crf=>['-map','1:a','-c:v','libx264','-preset','medium','-tune','animation','-crf',crf,'-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart'],fx='scale=in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p,setsar=1';
-  const f=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','png','-r',FPS,'-i','-',...(pick?['-vf',`scale=iw/${tall?4:3}:-1:flags=area,tile=${tall?8:4}x${Math.ceil(ts.length/(tall?8:4))}:padding=6`,'-frames:v',1,process.argv[3]]:['-i',o('build/episode_intro.wav'),'-filter_complex',tall?`[0]${fx}[v]`:`[0]${fx},split[v4][q];[q]scale=1920:1080:flags=area[v]`,...(tall?[]:['-map','[v4]',...enc(15),o('out/episode_intro_4k.mp4')]),'-map','[v]',...enc(14),o(`out/episode_intro${tall?'_vertical':''}.mp4`)])].map(String),{stdio:['pipe','inherit','inherit']}),done=new Promise((r,j)=>f.on('close',c=>c?j(Error('ffmpeg '+c)):r()));
-  for(const t of ts)f.stdin.write(Buffer.from(await p.evaluate(t=>{shot(t);return main.canvas.toDataURL('image/png').split(',')[1]},t),'base64'));
-  f.stdin.end();await done;await b.close();srv.close();
-})();
+// node episode_intro.js [time,time... file]   the 4 second intro for the start of every episode: out/episode_intro_4k.mp4, episode_intro.mp4 (1080p) and episode_intro_vertical.mp4. Run episode_intro.py first.
+// The Originals logo animation on a faster clock: the M flickers on in the dark, the camera pulls back, the world builds, the name types itself. Same opening as the launch video.
+const {chromium}=require('playwright'),{spawn}=require('child_process'),path=require('path'),FPS=30,END=4,here=f=>path.join(__dirname,f),pick=process.argv[3]&&process.argv[2].split(',').map(Number);
+const KEYS=[[0,.35],[.85,1.25],[1.35,2.15],[2.9,5.7],[3.2,6.5],[4,7.4]],clock=t=>{const i=Math.max(1,KEYS.findIndex(k=>k[0]>=t)),[a,p]=KEYS[i-1],[b,q]=KEYS[i];return p+(q-p)*(t-a)/(b-a)}; // seconds of the intro, seconds of the animation
+const VIEW={wide:[480,270,8,[1.8,117],[.16,126]],tall:[270,480,4,[2.2,230],[.205,228]]}; // grid, pixels in each, then scale and height of the bulb: close, whole logo
+(async()=>{const b=await chromium.launch();
+  const make=async(k,times,args)=>{const [W,H,K,A,B]=VIEW[k],pages=await Promise.all([1,2].map(async()=>{const p=await b.newPage({viewport:{width:W*K,height:H*K}});p.on('pageerror',e=>{console.error(e);process.exitCode=1});await p.goto('file://'+here('../mindematics_logo/animation.html')+'#render-originals');return p}));
+    const f=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-c:v','png','-r',FPS,'-i','-',...args].map(String),{stdio:['pipe','inherit','inherit']}),done=new Promise((r,j)=>f.on('close',c=>c?j(Error('ffmpeg '+c)):r()));
+    for(let i=0;i<times.length;i+=2)for(const s of await Promise.all(times.slice(i,i+2).map(async(t,n)=>{const q=Math.max(0,Math.min(1,(t-.85)/.7)),z=q*q*(3-2*q),s=A[0]*(B[0]/A[0])**z,y=A[1]+(B[1]-A[1])*z;
+      await pages[n].evaluate(([t,v])=>{draw(t);const $=s=>document.querySelector(s);$('svg').setAttribute('viewBox',v);if(t>6)$('#caret').setAttribute('opacity',0)},[clock(t),`${500-W/2/s} ${664-y/s} ${W/s} ${H/s}`]);return pages[n].screenshot({type:'png'})})))f.stdin.write(s);
+    f.stdin.end();await done};
+  const fx='scale=in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p,setsar=1',enc=crf=>['-map','1:a','-c:v','libx264','-preset','medium','-tune','animation','-crf',crf,'-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','256k','-movflags','+faststart'],all=Array.from({length:END*FPS},(_,i)=>i/FPS),snd=['-i',here('build/episode_intro.wav')];
+  await Promise.all(pick?[['wide',4,6],['tall',8,4]].map(([k,n,d])=>make(k,pick,['-vf',`scale=iw/${d}:-1:flags=area,tile=${n}x${Math.ceil(pick.length/n)}:padding=6`,'-frames:v',1,process.argv[3].replace('.png',`_${k}.png`)]))
+    :[make('wide',all,[...snd,'-filter_complex',`[0]${fx},split[a][q];[q]scale=1920:1080:flags=area[v]`,'-map','[a]',...enc(15),here('out/episode_intro_4k.mp4'),'-map','[v]',...enc(14),here('out/episode_intro.mp4')]),make('tall',all,[...snd,'-filter_complex',`[0]${fx}[v]`,'-map','[v]',...enc(14),here('out/episode_intro_vertical.mp4')])]);
+  await b.close()})();

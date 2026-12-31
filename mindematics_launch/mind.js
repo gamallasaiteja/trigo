@@ -15,7 +15,5 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),OUT
   jobs.push(['mind_small',11,160,200,80,664-60/.3,.3,1]);
   const N=410,clock=t=>t<2.9?1.95+t*3.45/2.9:5.4+(t-2.9)*.3; // the world builds in 2.9 s, then keeps turning slowly until India faces us
   for(let i=0;i<N;i++){const n=String(i).padStart(3,'0'),t=clock(i/30);jobs.push(['mind_w'+n,t,240,270,110,-90,.25],['mind_t'+n,t,270,340,135,-90,.3])}
-  const quick=t=>t<.12?1.95:t<.45?1.95+(t-.12)/.33*.6:t<1.5?2.55+(t-.45)/1.05*2.85:t<2.4?5.4+(t-1.5)/.9*2:7.4+t-2.4; // the same in 3 s, for the episode intro (episode_intro.js)
-  for(let i=0;i<90;i++){const n=String(i).padStart(3,'0'),t=quick(i/30);jobs.push(['mind_iw'+n,t,240,270,110,-90,.25],['mind_it'+n,t,270,340,135,-90,.3])}
   await Promise.all(ps.map(async p=>{for(let j;j=jobs.shift();)fs.writeFileSync(OUT+j[0]+'.png',Buffer.from(await p.evaluate(a=>pixels(...a),j.slice(1)),'base64'))}));await b.close();
 })();
