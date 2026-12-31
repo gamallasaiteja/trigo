@@ -133,5 +133,5 @@ def score():
 # the same score, softer: how much is left of each loud part. 'dark' takes the edge off the big horns, 'swell' is how slowly they come in (s)
 SOFT = dict(braam=.4, impact=.4, riser=.3, tick=.4, whoosh=.6, dark=.12, swell=.35)
 GAIN = .7; VOL = 1.35
-VOICE = [('thought', .35, .25, .8), ('business', 49.9, 49.8, .38)]  # file in voice/, start, when the dip starts, how far the music dips
+VOICE = [('thought', .3, .2, .7), ('business', 49.7, 49.6, .38)]  # file in voice/, start, when the dip starts, how far the music dips
 score()
