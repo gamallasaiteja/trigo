@@ -1,7 +1,7 @@
 // Season one launch video on a 480x270 grid. shot(t) draws the picture at t seconds. It reuses the drawing code of ../mindematics_intro.
 // #tall in the address draws the same video on 270x480 for phones: V(wide,tall) picks a value for each.
 // A bar of music is 3 s. sound.py and world.py read these times.
-const C={type:.4,key:.062,burst:2.35,head:3.45,flash:3.6,hands:9,world:[13.5,22.5],seven:22.5,eps:25.5,ep:3,end:46.5,total:57};
+const C={type:1.65,key:.05,burst:3.4,flash:4,hands:9.5,world:[14,23],seven:23,eps:26,ep:3,end:47,total:57.5};
 const DATE='JANUARY 17';
 const V=(a,b)=>TALL?b:a;
 const EPS=['It All Began With a Thought','The Things We Want','The Battle for Your Attention','The Moment We Say Yes','The Promise','Where Did All the Money Go?','The Mind Behind the Machine'];
@@ -42,18 +42,16 @@ function stamp(o,x,y,z=1,flip=false,c=0){if(z<=.03)return;x=Math.round(x);y=Math
 const star=(x,y)=>{for(let p=-3;p<=3;p++)for(let q=-3;q<=3;q++){const d=Math.abs(p)+Math.abs(q);if(d<5)px(x+p,y+q,d<2?HOT:d<4?GLOW:GOLD)}};
 const rays=(x,y,u,r0=14)=>{if(u<0||u>.4)return;const r=r0+u*24;for(let k=0;k<12;k++)for(let e=0;e<4;e+=.5)px(x+Math.cos(k*Math.PI/6)*(r+e),y+Math.sin(k*Math.PI/6)*(r+e),GLOW)};
 const pops=(x,y,u,c=HOT)=>{if(u<0||u>.35)return;for(let k=0;k<12;k++){const e=8+u*70;box(x+Math.cos(k*.5236)*e,y+Math.sin(k*.5236)*e,2,2,k%2?c:GLOW)}};
-let big=[],small,hand,MIND,LOGO={},over=null,W0=[],P={};
+let small,hand,MIND,LOGO={},over=null,bits=[],W0=[],P={};
 const smallHead=(x,y,flip)=>{for(const [a,b,c] of small)px(x+(flip&&!(Math.abs(a)<27&&b<27)?-a:a),y-71+b,c)}; // x is the bulb, which sits 71 above y; the M in it is never mirrored
 
-function opening(t){
-  buf.fill(PAGE);const f=Math.floor((t-C.flash)*30+.01);if(f>=0){over=[LOGO[f],cl((f+1)/6)];if(f>5)return} // the pixels turn into the real logo, which builds itself (logo_frames.js)
-  const lines=V([['It all began with a thought.',145]],[['It all began',96],['with a thought.',134]]),bx=0,by=0;
-  let n=0;const set=lines.map(([s,y])=>{const L=letters(s,SERIF(34)),o={s,y,L,n,X:Math.round(W/2-L.w/2)};n+=s.length;return o}),z=set.at(-1),dot=[z.X+(z.L.at(-1).end+z.L.at(-2).end)/2,z.y-3];
-  const gone=cl((t-C.burst)/.5);
-  for(const {s,y,L,n,X} of set)if(!gone)text(s,SERIF(34),W/2,y,INK,{t:t-C.type-n*C.key,key:C.key,caret:!TALL||n>0||t<C.type+s.length*C.key-.25});
-  else L.forEach((l,i)=>{for(const [a,b] of l){const r=rand(a*3.1+b*7.7+i);if(r>gone)px(X+a,y+b-gone*r*30,INK)}});
-  const u=(t-C.burst)/(C.head-C.burst);
-  if(u>0)for(let i=0;i<big.length;i++){const [x,y,c]=big[i],p=cl((u-rand(i)*.4)/.6);if(!p)continue;const e=ease(p),m=Math.sin(e*Math.PI);px(dot[0]+(x-bx-dot[0])*e+(rand(i+.3)-.5)*190*m,dot[1]+(y-by-dot[1])*e+(rand(i+.7)-.5)*150*m,c)}
+function opening(t){ // the M flickers on in the dark, the mind appears, the line types itself and flies into the bulb, and the thought becomes the logo. The pictures come from logo_frames.js
+  buf.fill(PAGE);over=LOGO[Math.floor(t*30+.01)];if(t<C.type||t>C.flash+.1)return;
+  const lines=V([['It all began with a thought.',62]],[['It all began',120],['with a thought.',158]]),gone=t-C.burst,at=V([240,165],[135,300]);let n=0;
+  for(const [s,y] of lines){const L=letters(s,SERIF(34)),X=Math.round(W/2-L.w/2),u=t-C.type-n*C.key,k=Math.min(s.length,Math.floor(u/C.key)+1);
+    if(gone<0){text(s,SERIF(34),W/2,y,INK,{t:u,key:C.key});if(u>=0&&(y===lines.at(-1)[1]?u<s.length*C.key+.25:k<s.length))bits.push([X+(k?L[k-1].end:0)+2,y-22,2,25,INK])}
+    else L.forEach((l,i)=>{for(const [a,b] of l){const r=rand(a*3.1+b*7.7+i+n),p=cl((gone-r*.22)/.38),e=p*p*(3-2*p),m=Math.sin(e*Math.PI);if(p<1)bits.push([X+a+(at[0]-X-a)*e+(rand(r*91)-.5)*70*m,y+b+(at[1]-y-b)*e+(rand(r*57)-.5)*40*m,1,1,p>.55?GOLD:INK])}});
+    n+=s.length}
 }
 function exchange(t){
   buf.fill(PAGE);const e=1-(1-cl(t/1.3))**3,lay=(d,dx,dy)=>{for(let i=0;i<SW*SH;i++)if(d[i])px(i%SW+dx-V(0,207),(i/SW|0)-V(30,-180)+dy,d[i])};
@@ -128,12 +126,12 @@ const SHOTS=[[0,opening],[C.hands,exchange],[C.world[0],growing],[C.seven,seven]
 g.canvas.width=W;g.canvas.height=H;
 const sheet=()=>{const c=document.createElement('canvas');c.width=W*K;c.height=H*K;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return x},main=sheet(),prev=sheet(),low1=g.canvas;
 const draw=(i,t,x)=>{ // one shot, at full size: pixels first, then its words
-  ox=0;words2=[];over=null;SHOTS[i][1](t-SHOTS[i][0]);for(let k=0;k<buf.length;k++)if(buf[k]===PAGE)buf[k]=WHITE; // pages are white
-  g.putImageData(img,0,0);x.setTransform(1,0,0,1,0,0);x.drawImage(low1,0,0,W*K,H*K);x.setTransform(K,0,0,K,0,0);
+  ox=0;words2=[];over=null;bits=[];SHOTS[i][1](t-SHOTS[i][0]);for(let k=0;k<buf.length;k++)if(buf[k]===PAGE)buf[k]=WHITE; // pages are white
+  g.putImageData(img,0,0);x.setTransform(1,0,0,1,0,0);x.drawImage(low1,0,0,W*K,H*K);x.setTransform(K,0,0,K,0,0);if(over)x.drawImage(over,0,0,W,H);
   for(const [s,f,X,y,c,L,n] of words2){x.font=f;x.fillStyle=c;for(let k=0;k<n;k++)x.fillText(s[k],X+L[k].at,y)}
-  if(over&&over[0]){x.globalAlpha=over[1];x.drawImage(over[0],0,0,W,H);x.globalAlpha=1}
+  for(const [X,y,w,h,c] of bits){x.fillStyle=css(c);x.fillRect(Math.round(X),Math.round(y),w,h)}
 };
-async function prep(t){const f=Math.floor((t-C.flash)*30+.01);if(f<0||t>C.hands+.28||LOGO[f])return;for(const k in LOGO)if(k<f-8)delete LOGO[k];const i=new Image();i.src=`build/logo_${V('w','t')}${String(f).padStart(3,'0')}.png`;await i.decode();LOGO[f]=i} // the logo picture that shot(t) needs
+async function prep(t){const f=Math.floor(t*30+.01);if(t>C.hands+.28||LOGO[f])return;for(const k in LOGO)if(k<f-8)delete LOGO[k];const i=new Image();i.src=`build/logo_${V('w','t')}${String(f).padStart(3,'0')}.png`;await i.decode();LOGO[f]=i} // the logo picture that shot(t) needs
 function shot(t){
   let i=SHOTS.length-1;while(SHOTS[i][0]>t+1e-6)i--;const u=(t-SHOTS[i][0])/.27;
   if(i&&u<1){draw(i-1,t,prev);draw(i,t,main);main.save();main.beginPath();for(let y=0;y<H;y+=8)for(let x=0;x<W;x+=8)if(rand((x>>3)+(y>>3)*61+i*.37)>u*1.02)main.rect(x,y,8,8);main.clip();main.setTransform(1,0,0,1,0,0);main.drawImage(prev.canvas,0,0);main.restore()} // blocks swap one picture for the next
@@ -149,7 +147,7 @@ const EXTRA={
 const ready2=(async()=>{
   await ready;ox=0;await Promise.all([SERIF(34),ITAL(27),SANS(13)].map(f=>document.fonts.load(f,'Mind')));
   const cells=(d,x0=0,y0=0)=>{const l=[];for(let i=0;i<d.length;i++)if(d[i])l.push([i%d.w-x0,(i/d.w|0)-y0,d[i]]);return l};
-  big=cells(await load(V('build/mind_big.png','build/mind_big_t.png')));small=cells(await load('build/mind_small.png'),80,60);hand=await Promise.all(HANDS.map(load));
+  small=cells(await load('build/mind_small.png'),80,60);hand=await Promise.all(HANDS.map(load));
   MIND=await Promise.all(Array.from({length:410},(_,i)=>load(`build/mind_${V('w','t')}${String(i).padStart(3,'0')}.png`)));
   const D=DRAWN,S={shop:[D[3],.86],boat:[D[8],.72],factory:[D[4],.74],bank:[D[1],.86],robot:[D[7],.86],house:[EXTRA.house,.8],shoes:[EXTRA.shoes,.8],pencil:[D[5],.62],phone:[EXTRA.phone,.68],book:[D[10],.62],people:[D[9],.7],coinbig:[EXTRA.coin,.85],mega:[D[2],.66],shopbig:[D[3],1.3],coin:[EXTRA.coin,.24],coinside:[EXTRA.coinside,.24],ship:[D[8],1.0],parcel:[EXTRA.parcel,.42],bankbig:[D[1],1.25],robotbig:[D[7],1.35]};
   for(const k in S)P[k]=await sprite(...S[k]);P.cloud=await sprite(EXTRA.cloud,.5,false);

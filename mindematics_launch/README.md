@@ -1,8 +1,8 @@
 # Mindematics season one launch video
 
-`out/mindematics_season_one_launch.mp4`: 57 seconds, 1920x1080, 30 fps, stereo 48 kHz. `out/mindematics_season_one_launch_vertical.mp4` is the same video laid out for phones, 1080x1920.
+`out/mindematics_season_one_launch.mp4`: 57.5 seconds, 1920x1080, 30 fps, stereo 48 kHz. `out/mindematics_season_one_launch_vertical.mp4` is the same video laid out for phones, 1080x1920.
 
-Order: the first line, which turns into the Mindematics Originals logo, the wheat and pot exchange, the world growing (trade, civilisations, money, machines, intelligence: `WORDS`), the story of business in seven thoughts, the seven episodes, then "Let's Get to Business", the date and the maker's name on white.
+Order: the M flickers on in the dark, the mind and the first line, which turns into the Mindematics Originals logo, the wheat and pot exchange, the world growing (trade, civilisations, money, machines, intelligence: `WORDS`), the story of business in seven thoughts, the seven episodes, then "Let's Get to Business", the date and the maker's name on white.
 
 - `launch.js`: the drawing. Shot times are in `C`, episode titles in `EPS`, the launch date in `DATE`, and the closing words in `finale`.
 - `sound.py`: the score of the first season trailer (same instruments and notes), re-timed to this video and made softer (`SOFT`). Generated (numpy, scipy). Its times are written in seconds: change them with `C`.

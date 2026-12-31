@@ -1,5 +1,5 @@
 // node mind.js   turns the logo (../mindematics_logo/animation.html) into pixels for the video, so the mind is the same everywhere. Writes build/mind*.png.
-// mind_big: the head of the opening. mind_small: the head in the episodes. mind_w000.. and mind_t000..: the logo building itself, for the ending (wide and tall).
+// mind_small: the head in the episodes. mind_w000.. and mind_t000..: the logo building itself, for the ending (wide and tall).
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),OUT=path.join(__dirname,'build/');
 (async()=>{const b=await chromium.launch();
   const open=async()=>{const p=await b.newPage();p.on('pageerror',e=>{console.error(e);process.exitCode=1});await p.goto('file://'+path.join(__dirname,'../mindematics_logo/animation.html')+'#render');
@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),OUT
         for(let y=0;y<h;y++)for(let X=0;X<w;X++){const v=new Array(PAL.length).fill(0);let a=0;for(let j=0;j<q;j++)for(let k=0;k<q;k++){const m=((y*q+j)*w*q+X*q+k)*4;if(d[m+3]<128)continue;a++;let z=1e9,n=0;PAL.forEach((p,c)=>{const e=(p[0]-d[m])**2+(p[1]-d[m+1])**2+(p[2]-d[m+2])**2;if(e<z){z=e;n=c}});v[n]++}if(a<q*q*.45)continue;const n=PAL[v.indexOf(Math.max(...v))];o.data.set([...n,255],(y*w+X)*4)}
         const l=document.createElement('canvas');l.width=w;l.height=h;l.getContext('2d').putImageData(o,0,0);return l.toDataURL('image/png').split(',')[1]}});return p};
   const ps=await Promise.all([1,2,3,4].map(open)) /* each cell takes the colour that fills most of it */,jobs=[];
-  jobs.push(['mind_big',11,480,270,240,430,.5,1],['mind_big_t',11,270,480,135,664-268/.55,.55,1],['mind_small',11,160,200,80,664-60/.3,.3,1]);
+  jobs.push(['mind_small',11,160,200,80,664-60/.3,.3,1]);
   const N=410,clock=t=>t<2.9?1.95+t*3.45/2.9:5.4+(t-2.9)*.3; // the world builds in 2.9 s, then keeps turning slowly until India faces us
   for(let i=0;i<N;i++){const n=String(i).padStart(3,'0'),t=clock(i/30);jobs.push(['mind_w'+n,t,240,270,110,-90,.25],['mind_t'+n,t,270,340,135,-90,.3])}
   const quick=t=>t<.12?1.95:t<.45?1.95+(t-.12)/.33*.6:t<1.5?2.55+(t-.45)/1.05*2.85:t<2.4?5.4+(t-1.5)/.9*2:7.4+t-2.4; // the same in 3 s, for the episode intro (episode_intro.js)
